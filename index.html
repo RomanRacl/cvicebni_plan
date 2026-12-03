@@ -210,7 +210,7 @@ details summary{cursor:pointer}
 .cmp{position:relative;aspect-ratio:3/4;max-width:340px;border-radius:14px;overflow:hidden;margin:10px auto 6px}.cmp img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .cmp .lab{position:absolute;bottom:8px;font:11px var(--mono);background:rgba(0,0,0,.6);color:#fff;padding:3px 8px;border-radius:99px}
 .cmp input[type=range]{position:absolute;left:0;right:0;bottom:36px;width:100%;min-height:0;background:none;border:0}
-.ai-only[hidden]{display:none}
+.ai-only[hidden]{display:none!important}
 .login{position:fixed;inset:0;z-index:70;background:radial-gradient(800px 600px at 80% -10%,#3a1a12,#090c10 65%);color:#eef2f6;display:flex;overflow-y:auto}.login[hidden]{display:none}
 .login input{background:rgba(255,255,255,.06);color:#fff;border-color:rgba(255,255,255,.14);width:100%}.login .btn.ghost{color:#fff;border-color:rgba(255,255,255,.15);background:rgba(255,255,255,.05)}
 .scan video{width:100%;max-width:420px;border-radius:16px;background:#000;aspect-ratio:3/4;object-fit:cover}
@@ -226,6 +226,7 @@ details summary{cursor:pointer}
 @media(max-width:420px){.brand b{font-size:20px}.streak span{display:none}.streak{padding:6px 10px}
 .hgrid{grid-template-columns:1fr}.ringbox{max-width:200px}.legend{grid-template-columns:repeat(2,minmax(0,1fr))}}
 </style>
+<link rel="stylesheet" href="css/fx.css">
 </head>
 <body>
 <div class="splash" id="splash"><svg class="logo" viewBox="0 0 32 32" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="21" r="5"/><circle cx="24" cy="21" r="5"/><path d="M8 21l5-9h7l4 9M13 12l3 9h-8M18 8h3"/></svg><b style="font:700 28px var(--head)">Lehčí na kole</b><div class="ld"><i></i></div><p>načítám tvoje data…</p></div>
@@ -643,5 +644,6 @@ details summary{cursor:pointer}
 <script src="js/app.js"></script>
 <script src="js/web.js"></script>
 <script src="js/start.js"></script>
+<script src="js/fx.js"></script>
 </body>
 </html>
