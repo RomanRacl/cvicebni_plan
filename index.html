@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#0b0e12">
+<meta name="theme-color" content="#08090b" media="(prefers-color-scheme: dark)"><meta name="theme-color" content="#f7f7f8" media="(prefers-color-scheme: light)">
 <meta name="description" content="Lehčí na kole – hubnutí, trénink na kole, bruslích i v posilovně, jídelníčky a pokrok.">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon-192.png">
@@ -11,7 +11,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>Lehčí na kole</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
 <style>
 /* VOICE: sportovní, technický, sebevědomý — jako cyklocomputer a tréninková appka
    IDEA: palubní deska jezdce: kruhy aktivity, telemetrie, mapa s vrstevnicemi
@@ -227,6 +227,7 @@ details summary{cursor:pointer}
 .hgrid{grid-template-columns:1fr}.ringbox{max-width:200px}.legend{grid-template-columns:repeat(2,minmax(0,1fr))}}
 </style>
 <link rel="stylesheet" href="css/fx.css">
+<link rel="stylesheet" href="css/premium.css">
 </head>
 <body>
 <div class="splash" id="splash"><svg class="logo" viewBox="0 0 32 32" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="21" r="5"/><circle cx="24" cy="21" r="5"/><path d="M8 21l5-9h7l4 9M13 12l3 9h-8M18 8h3"/></svg><b style="font:700 28px var(--head)">Lehčí na kole</b><div class="ld"><i></i></div><p>načítám tvoje data…</p></div>
@@ -645,5 +646,6 @@ details summary{cursor:pointer}
 <script src="js/web.js"></script>
 <script src="js/start.js"></script>
 <script src="js/fx.js"></script>
+<script src="js/premium.js"></script>
 </body>
 </html>

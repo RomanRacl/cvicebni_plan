@@ -22,12 +22,21 @@ function defaults(){return{v:2,age:31,h:185,start:97,goal:85,act:1.45,since:TODA
  style:'vse',sw:{},prices:{},eat:{},water:{},mood:{},rides:[],meas:[],notes:{},budget:1500,two:false,pk:1800,nm:5,free:-1,prep:false,ex:{},fav:{},ban:{},
  got:{},pantry:{olej:true,med:true,kakao:true},mode:'rychle',phaseMode:'auto',gym:false,lift:{},sup:{},supOn:{kre:true,d3:true,omega:false,prot:true},steps:{},fastAck:'',wlog:[],voice:true,smart:false,foods:[],recipes:[],board:false,aiWeek:{},drinks:{},sick:{},light:{},custom:[],wgoal:{tr:4,km:60,st:8000},morning:{},aiPlan:null,aiOn:false,ftp:null,lthr:null,gymStart:null,theme:'auto',lvl:[1,1,1,1,0,1],avail:[1,1,1,1,1,1,1],perm:null,rain:{},adj:0,msSeen:0,stagAck:''}}
 let S=defaults();
+let UI={};try{UI=JSON.parse(localStorage.getItem('lehci-ui')||'{}')||{}}catch(e){}
+function saveUI(){try{localStorage.setItem('lehci-ui',JSON.stringify(UI))}catch(e){}}
+const wRF=T=>{const n=+UI.wr||0;if(!n)return T;const f=addDays(-n);const r=T.filter(x=>x.d>=f);return r.length>1?r:T.slice(-2)};
+const GGRP={nohy:['quad','ham','glute','calf'],tlak:['chest','shoulder','tri'],tah:['back','bi'],stred:['core']};
+function gFilt(k){const e=EXG[k],q=(UI.gq||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,''),f=UI.gf||'vse';
+  if(q&&!(e.n+' '+e.sv).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').includes(q))return false;
+  if(f==='mob')return!!e.mob;if(f==='vaha')return!e.mob&&(!e.pr||Object.keys(e.pr).every(x=>['box','wall','step'].includes(x)));if(f==='vyb')return!!e.pr&&!Object.keys(e.pr).every(x=>['box','wall','step'].includes(x));
+  if(GGRP[f])return!e.mob&&(e.mu||[]).some(m=>GGRP[f].includes(m));return true}
 try{const L=JSON.parse(localStorage.getItem('lehci')||'null');if(L&&L.log)S=Object.assign(defaults(),L)}catch(e){}
 if(!S.thm2){S.theme='dark';S.thm2=1}
 let ref=null,saveT=null,dayOff=0,pickDay=-1;
 
 /* ---------- ukládání a „zpět“ ---------- */
 function save(){
+  if(window.DEMO){memoReset();return}
   memoReset();
   try{localStorage.setItem('lehci',JSON.stringify(S))}catch(e){}
   try{boardPush()}catch(e){}
@@ -85,7 +94,7 @@ function cands(si,d,st){
   const tries=[m=>okEx(m)&&!m[2].includes(sea)&&(st==='vse'||m[2].includes(st)),m=>okEx(m)&&(st==='vse'||m[2].includes(st)),m=>okEx(m),m=>!S.ban[m[0]],()=>true];
   for(const t of tries){const c=pool.filter(t);if(c.length){const out=[];c.forEach(m=>{out.push(m);if(S.fav[m[0]])out.push(m)});return out}}
   return pool}
-function rawPick(d,si){const am=aiMeal(d,si);if(am)return am;
+function rawPick(d,si){const lk=S.lock&&S.lock[d+'|'+si];if(lk){const lm=POOL[si].find(x=>x[0]===lk);if(lm)return lm}const am=aiMeal(d,si);if(am)return am;
   let st=S.style||'vse';if(si===3&&isTrain(d)&&st!=='v'&&st!=='q')st='b';
   const C=cands(si,d,st);const sw=(S.sw&&S.sw[d+'|'+si])||0;
   let i=(dayNum(d)+si*3+sw)%C.length;
@@ -332,7 +341,7 @@ function plan(){
   $('runCard').innerHTML=t<90?`<h3>Běh odemčen</h3><p class="mut">Pod 90 kg jsou klouby připravenější. Začni 2× týdně místo jedné jízdy, střídání chůze a běhu, každý týden o krok dál:</p>
     ${[['1',1,2,8],['2',2,2,6],['3',3,2,5],['4',5,2,4],['5',8,2,3],['6',12,2,2],['7',20,0,1],['8',30,0,1]].map(r=>`<div class="ex"><span>Týden ${r[0]}</span><span class="num">${r[3]}× ${r[1]} min běh${r[2]?' + '+r[2]+' min chůze':''}</span></div>`).join('')}`
     :`<h3>Běh</h3><p class="mut">Při současné váze jsou kolo a brusle k kloubům šetrnější. Běžecký plán se odemkne pod 90 kg — zbývá ${f1(t-90)} kg.</p>`;
-  const R=S.rides.slice().sort((a,b)=>a.d<b.d?1:-1).slice(0,15);
+  const R=S.rides.filter(r=>!UI.rf||UI.rf==='all'||r.a===UI.rf).sort((a,b)=>a.d<b.d?1:-1).slice(0,30);
   $('rides').innerHTML=R.length?R.map(r=>`<div class="ex swp"><span>${DNAME(r.d)} · <b>${ANAME[r.a]||esc(r.a)}</b> <span class="mut">${r.min} min${r.km?' · '+f1(r.km)+' km · '+f1(r.km/(r.min/60))+' km/h':''}</span></span><span class="row" style="flex-wrap:nowrap"><span class="num">${kc(r.kc)} kcal</span><button class="x" data-rdel="${r.id}" aria-label="Smazat">×</button></span></div>`).join(''):'<p class="mut">Zatím žádné zapsané jízdy.</p>';
   if(!$('rD').value)$('rD').value=TODAY;burn()}
 $('seasonSeg').onclick=e=>{const b=e.target.closest('button');if(b)upd(()=>S.season=b.dataset.s)};
@@ -350,7 +359,7 @@ function gMark(){const st=ANIMS.get($('gAnim'));if(!st)return;
   document.querySelectorAll('#gMode button').forEach(b=>b.setAttribute('aria-pressed',(b.dataset.m==='1')===!!st.bad));
   $('gPlay').textContent=st.paused?'Přehrát':'Pauza'}
 function guide(){
-  $('gList').innerHTML=Object.keys(EXG).map(k=>`<button class="gchip ${k===gKey?'on':''}" data-g="${k}"><svg viewBox="0 0 200 200" aria-hidden="true">${thumb(k)}</svg>${EXG[k].n}</button>`).join('');
+  $('gList').innerHTML=Object.keys(EXG).filter(gFilt).map(k=>`<button class="gchip ${k===gKey?'on':''}" data-g="${k}"><svg viewBox="0 0 200 200" aria-hidden="true">${thumb(k)}</svg>${EXG[k].n}</button>`).join('');
   const g=EXG[gKey];$('gMode').hidden=!g.bad;if(!g.bad)gOpt.bad=false;
   setAnim($('gAnim'),gKey,{drag:true,th:g.view??gOpt.th,spd:gOpt.spd,bad:gOpt.bad,labels:true,onRep:r=>{$('gReps').textContent='opakování '+r},onView:()=>{gOpt.th=ANIMS.get($('gAnim')).th;gMark()}});
   $('gReps').textContent='opakování 0';gMark();
@@ -427,7 +436,7 @@ function progress(){xpCard();wgoalCard();road();heat();liftCard();bfCard();board
   if(T.length>1){const first=T[0],last=T[T.length-1],days=(D(last.d)-D(first.d))/864e5;const pw=days>=7?(first.t-last.t)/days*7:null;
     $('pace').textContent=pw===null?'Tempo spočítám po týdnu záznamů. Važ se aspoň 2× týdně.':`Tempo ${f1(pw)} kg za týden. `+(pw>1.3?'Moc rychlé — přidej jídlo, ať nepřicházíš o svaly. ':pw<0.2?'Pomalé; když to vydrží 3 týdny, aplikace ti navrhne úpravu. ':'Zdravé tempo, takhle dál. ')+(pw>0.1&&!maint()?'Cíl odhadem '+new Date(Date.now()+(last.t-S.goal)/pw*7*864e5).toLocaleDateString('cs-CZ',{month:'long',year:'numeric'})+'.':'')}
   else $('pace').textContent='Při 0,5 kg týdně dojedeš do cíle zhruba za '+Math.max(0,Math.ceil((trendW()-S.goal)/0.5))+' týdnů. Zapisuj váhu nahoře v tmavé liště.';
-  if(W){const t0=D(T.length?T[0].d:S.since),last=T.length?D(T[T.length-1].d):t0,span=Math.max(last-t0,864e5*14);
+  if(W)(T=>{const t0=D(T.length?T[0].d:S.since),last=T.length?D(T[T.length-1].d):t0,span=Math.max(last-t0,864e5*14);
     const ks=T.map(x=>x.kg).concat([S.goal,S.start]),mx=Math.max(...ks)+1,mn=Math.min(...ks)-1,P=30;
     const X=d=>P+(W-P-10)*((D(d)-t0)/span),Y=k=>10+(H-34)*(mx-k)/(mx-mn);
     const pl=d=>Math.max(S.goal,S.start-rate()*(D(d)-D(S.since))/(7*864e5));const endD=iso(new Date(t0.getTime()+span));
@@ -436,7 +445,7 @@ function progress(){xpCard();wgoalCard();road();heat();liftCard();bfCard();board
     <line x1="${X(S.since)}" y1="${Y(pl(S.since))}" x2="${X(endD)}" y2="${Y(pl(endD))}" stroke="currentColor" opacity=".35" stroke-dasharray="3 5" stroke-width="2"/>
     ${[Math.ceil(mn+1),Math.floor(mx-1)].map(k=>`<text x="0" y="${Y(k)+4}" font-size="13" fill="currentColor" opacity=".6">${k}</text>`).join('')}
     ${T.map(x=>`<circle cx="${X(x.d)}" cy="${Y(x.kg)}" r="3.5" fill="#e3381f" opacity=".7"/>`).join('')}
-    <path d="${T.map((x,i)=>(i?'L':'M')+X(x.d).toFixed(1)+' '+Y(x.t).toFixed(1)).join(' ')}" fill="none" stroke="#e3381f" stroke-width="3.5" stroke-linejoin="round"/>`}
+    <path d="${T.map((x,i)=>(i?'L':'M')+X(x.d).toFixed(1)+' '+Y(x.t).toFixed(1)).join(' ')}" fill="none" stroke="#e3381f" stroke-width="3.5" stroke-linejoin="round"/>`;s.__pts=T.map(x=>({x:X(x.d),y:Y(x.t),t:DNAME(x.d)+': '+f1(x.kg)+' kg · trend '+f1(x.t)}))})(wRF(T))
   const lost=S.start-trendW(),M=[];for(let k=3;S.start-k>S.goal;k+=3)M.push(k);
   $('miles').innerHTML=M.map(k=>`<span class="tag" style="${lost>=k?'background:#8db600;color:#fff':''}">${lost>=k?'✓ ':''}${f1(S.start-k)} kg</span>`).join('')+`<span class="tag" style="${maint()?'background:#8db600;color:#fff':''}">cíl ${f1(S.goal)} kg</span>`;
   const ms=S.meas.slice().sort((a,b)=>a.d<b.d?-1:1),m0=ms[0],ml=ms[ms.length-1];
@@ -452,7 +461,7 @@ function kmChart(){const s=$('kmChart'),W=s.clientWidth,H=s.clientHeight;if(!W)r
   const wk=[7,6,5,4,3,2,1,0].map(i=>{const a=addDays(-7*i,mon);return{a,km:ridesIn(a,addDays(6,a)).reduce((x,r)=>x+(+r.km||0),0)}});const mx=Math.max(20,...wk.map(w=>w.km));const bw=(W-10)/8;
   s.innerHTML=wk.map((w,i)=>{const h=(H-36)*w.km/mx;return`<rect x="${5+i*bw+4}" y="${H-20-h}" width="${bw-8}" height="${h}" rx="4" fill="${i===7?'#e3381f':'#e3381f88'}"/>
   ${w.km?`<text x="${5+i*bw+bw/2}" y="${H-24-h}" text-anchor="middle" font-size="13" fill="currentColor">${Math.round(w.km)}</text>`:''}
-  <text x="${5+i*bw+bw/2}" y="${H-4}" text-anchor="middle" font-size="12" fill="currentColor" opacity=".6">${W<420&&i%2?'':D(w.a).getDate()+'.'+(D(w.a).getMonth()+1)+'.'}</text>`}).join('')}
+  <text x="${5+i*bw+bw/2}" y="${H-4}" text-anchor="middle" font-size="12" fill="currentColor" opacity=".6">${W<420&&i%2?'':D(w.a).getDate()+'.'+(D(w.a).getMonth()+1)+'.'}</text>`}).join('');s.__pts=wk.map((w,i)=>({x:5+i*bw+bw/2,y:H-20-(H-36)*w.km/mx,t:'Týden od '+DNAME(w.a)+': '+f1(w.km)+' km'}))}
 function weekSum(){const a=addDays(-6),days=[0,1,2,3,4,5,6].map(i=>addDays(-i));const fed=days.filter(d=>eaten(d).kc>0);
   const t0=trendAt(a)??S.start,t1=trendW(),R=ridesIn(a,TODAY);const wat=days.reduce((x,d)=>x+(S.water[d]||0),0)/7;
   $('weekSum').innerHTML=`<div class="ex"><span>Tréninky</span><b class="num">${trainDays(a,TODAY)}</b></div><div class="ex"><span>Kilometry</span><b class="num">${f1(R.reduce((x,r)=>x+(+r.km||0),0))} km</b></div>
@@ -612,7 +621,7 @@ function liftCard(){const names=Object.keys(S.lift).filter(k=>(S.lift[k]||[]).le
      ${pts.length>1?`<path d="${d} L${X(pts.length-1)} ${H-24} L${X(0)} ${H-24}Z" fill="url(#lg)"/>`:''}<path d="${d}" fill="none" stroke="#ff4d2e" stroke-width="3" stroke-linejoin="round"/>
      ${pts.map((p,i)=>`<circle cx="${X(i)}" cy="${Y(p.v)}" r="4" fill="#ff4d2e" stroke="var(--card2)" stroke-width="2"/>`).join('')}
      <text x="0" y="${Y(mx/1.08)+4}" font-size="12" fill="currentColor" opacity=".6" font-family="JetBrains Mono,monospace">${Math.round(mx/1.08)}</text>
-     <text x="${X(0)}" y="${H-6}" font-size="11" fill="currentColor" opacity=".6" font-family="JetBrains Mono,monospace">${DNAME(pts[0].d)}</text>${pts.length>1?`<text x="${X(pts.length-1)}" y="${H-6}" text-anchor="end" font-size="11" fill="currentColor" opacity=".6" font-family="JetBrains Mono,monospace">${DNAME(pts[pts.length-1].d)}</text>`:''}`}
+     <text x="${X(0)}" y="${H-6}" font-size="11" fill="currentColor" opacity=".6" font-family="JetBrains Mono,monospace">${DNAME(pts[0].d)}</text>${pts.length>1?`<text x="${X(pts.length-1)}" y="${H-6}" text-anchor="end" font-size="11" fill="currentColor" opacity=".6" font-family="JetBrains Mono,monospace">${DNAME(pts[pts.length-1].d)}</text>`:''}`;svg.__pts=pts.map((p,i)=>({x:X(i),y:Y(p.v),t:DNAME(p.d)+': odhad max. '+f1(p.v)+' kg'}))}
   const l=h[h.length-1],first=pts[0].v,best=Math.max(...pts.map(p=>p.v));
   $('liftStats').innerHTML=[['ODHAD MAXIMA',f1(best)+' kg'],['POSLEDNÍ SÉRIE',f1(l.kg)+' × '+l.r],['ZLEPŠENÍ',(best-first>=0?'+':'')+f1(best-first)+' kg'],['TRÉNINKŮ',h.length]].map(x=>`<div><span class="lbl" style="color:var(--mut)">${x[0]}</span><b style="font:700 24px var(--head)">${x[1]}</b></div>`).join('');
   const WL=(S.wlog||[]).slice(-5).reverse();$('wHist').innerHTML=WL.length?'<b>Poslední tréninky</b>'+WL.map(w=>`<div class="ex"><span>${DNAME(w.d)} · ${w.type==='home'?'doma':'trénink '+w.type}</span><span class="num mut">${w.sets} sérií · ${kc(w.vol)} ${w.type==='home'?'opak.':'kg'} · ${Math.round(w.dur/60)} min</span></div>`).join(''):''}

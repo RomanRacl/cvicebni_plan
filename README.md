@@ -12,6 +12,14 @@ Aplikace je **statická** (HTML, CSS, JavaScript bez buildu). Nasazení na Verce
 - **Pokrok:** úrovně a body, týdenní cíle, graf váhy s trendem, mezicíle, míry a odhad procenta tuku, graf síly, kalendář aktivity, rozbor týdne, výzva s přáteli, odznaky, fotky před a po.
 - **Víc:** profil a kalorie (i „chytré kalorie“ z reálných dat), připomínky do kalendáře (.ics), automatické zálohy, export CSV a JSON, měsíční report jako obrázek.
 - **Rádce:** 22 článků o hubnutí, jídle, tréninku a zdraví.
+- **Prémiové rozhraní**: písmo Inter, jemné ohraničení, vrstvené stíny, glassmorphism, světlý i tmavý režim, na počítači postranní panel a rozvržení do sloupců.
+- **Paleta příkazů** (Ctrl/⌘ + K nebo /): hledání cviků, jídel, potravin, článků a akcí.
+- **Klávesové zkratky**: 1–5 záložky, N rychlý zápis, W váha, M katalog jídel, T motiv, G návody, E export CSV, ? nápověda, Esc zavřít.
+- **Toast notifikace, modální okna a skeleton načítání** (počasí, výrobky, výzva, fotky).
+- **Interaktivní grafy** s popisky po najetí nebo ťuknutí, výběr rozsahu váhy (1 M / 3 M / 6 M / Vše), graf kalorií za 14 dní proti cíli.
+- **Filtry**: cviky podle partie a vybavení s hledáním, jízdy podle aktivity se součty, katalog jídel (chod, styl, čas přípravy, kalorie) s možností dát jídlo na konkrétní den.
+- **Ukázková data**: 8 týdnů realistických zápisů na vyzkoušení; skutečná data zůstanou nedotčená.
+- Stav rozhraní (záložka, filtry, rozsah grafu) se pamatuje v localStorage.
 
 ## Struktura
 
@@ -28,6 +36,9 @@ js/foods.js             databáze potravin, další jídla, články
 js/app.js               hlavní logika
 js/web.js               čárové kódy, počasí, rádce, kalendář, rozbor
 js/start.js             navigace a spuštění
+css/fx.css, js/fx.js    pozadí a animace
+css/premium.css         prémiový vzhled, světlý/tmavý režim, rozvržení pro počítač
+js/premium.js           paleta příkazů, zkratky, toasty, modály, filtry, grafy, ukázková data
 firestore.rules         bezpečnostní pravidla databáze
 vercel.json, firebase.json  nastavení hostingu
 ```
