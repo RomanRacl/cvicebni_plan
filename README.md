@@ -1,0 +1,97 @@
+# Lehčí na kole
+
+Osobní aplikace na hubnutí a trénink: kolo, in-line brusle, posilovna i cvičení doma, jídelníčky s cenami, nákupní seznam a sledování pokroku. Funguje v mobilu jako aplikace s ikonou, i bez internetu. Data se synchronizují přes Firebase.
+
+Aplikace je **statická** (HTML, CSS, JavaScript bez buildu). Nasazení na Vercel nebo Firebase Hosting proto nemůže selhat na kompilaci a nic se neinstaluje.
+
+## Co aplikace umí
+
+- **Dnes:** denní plán, trénink dne s připraveností (spánek, energie, únava), rychlý zápis textem („2 rohlíky, váha 95,8, dřep 60 kg 3x10“), čtečka čárových kódů (Open Food Facts), hledání ve ~140 běžných potravinách, voda, káva a alkohol, kroky, doplňky, hodnocení dne.
+- **Jídlo:** jídelníček generovaný na tvůj kalorický cíl (72 jídel s postupem), styly (levně, bílkoviny, bez masa, rychle), ceny potravin, nákupní seznam po baleních, vaření na týden dopředu, vlastní potraviny a recepty, rozpočet, vaření pro dva.
+- **Trénink:** týdenní plán podle dnů, kdy máš čas, počasí pro kolo a brusle (Open-Meteo), 51 cviků s 3D animací (svaly, úhly kloubů, ukázka chyby, náhrady), trénink krok za krokem se zápisem sérií a pauzou, program do posilovny na 12 týdnů s doporučenými vahami, vlastní tréninky, výkon na kole (FTP, zóny, 5 tréninků na trenažér), mobilita, časovače s hlasem, kalkulačka kotoučů.
+- **Pokrok:** úrovně a body, týdenní cíle, graf váhy s trendem, mezicíle, míry a odhad procenta tuku, graf síly, kalendář aktivity, rozbor týdne, výzva s přáteli, odznaky, fotky před a po.
+- **Víc:** profil a kalorie (i „chytré kalorie“ z reálných dat), připomínky do kalendáře (.ics), automatické zálohy, export CSV a JSON, měsíční report jako obrázek.
+- **Rádce:** 22 článků o hubnutí, jídle, tréninku a zdraví.
+
+## Struktura
+
+```
+index.html              vzhled a obrazovky
+manifest.webmanifest    instalace jako aplikace (PWA)
+sw.js                   offline režim
+js/firebase-config.js   SEM VLOŽÍŠ KONFIGURACI FIREBASE
+js/bridge.js            propojení aplikace s prohlížečem a Firebase
+js/firebase.js          přihlášení a databáze Firestore
+js/data.js              suroviny, ceny, jídla, tréninkový plán
+js/ex.js, ex2.js, ex3.js cviky a 3D figurína
+js/foods.js             databáze potravin, další jídla, články
+js/app.js               hlavní logika
+js/web.js               čárové kódy, počasí, rádce, kalendář, rozbor
+js/start.js             navigace a spuštění
+firestore.rules         bezpečnostní pravidla databáze
+vercel.json, firebase.json  nastavení hostingu
+```
+
+## Nasazení krok za krokem
+
+### 1. GitHub (uložení kódu)
+1. Na [github.com](https://github.com) se přihlas a vpravo nahoře dej **New repository**.
+2. Název třeba `lehci-na-kole`, zvol **Private** a dej **Create repository**.
+3. Na stránce repozitáře klikni na **uploading an existing file**, přetáhni **všechny soubory a složky z tohoto zipu** (ne zip samotný) a dej **Commit changes**.
+
+   Nebo přes příkazovou řádku ve složce projektu:
+   ```
+   git init
+   git add .
+   git commit -m "Lehčí na kole"
+   git branch -M main
+   git remote add origin https://github.com/TVUJ-UCET/lehci-na-kole.git
+   git push -u origin main
+   ```
+
+### 2. Firebase (účty a databáze)
+1. Na [console.firebase.google.com](https://console.firebase.google.com) dej **Vytvořit projekt** (Google Analytics nepotřebuješ). Stačí bezplatný tarif Spark.
+2. **Build → Authentication → Začít.** V záložce *Sign-in method* zapni **Google** a **E-mail/heslo**.
+3. **Build → Firestore Database → Vytvořit databázi**, region `eur3 (Europe)`, režim *production*.
+4. V Firestore otevři záložku **Pravidla (Rules)**, vlož obsah souboru `firestore.rules` a dej **Publikovat**.
+5. **Nastavení projektu (ozubené kolo) → Obecné → Tvoje aplikace → ikona `</>` (Web)**. Pojmenuj ji, Firebase Hosting zatím nezaškrtávej a dej **Registrovat**.
+6. Zobrazí se `firebaseConfig = {...}`. Hodnoty zkopíruj do souboru **`js/firebase-config.js`** místo `null` (vzor je v souboru). V GitHubu soubor otevři, klikni na tužku, uprav a dej *Commit changes*.
+
+   Tyhle údaje nejsou tajné. Data chrání pravidla Firestore: každý vidí jen svoje.
+
+### 3. Vercel (zveřejnění)
+1. Na [vercel.com](https://vercel.com) se přihlas přes GitHub.
+2. **Add New → Project**, vyber repozitář `lehci-na-kole` a dej **Import**.
+3. Framework Preset nech **Other**, nic dalšího nevyplňuj a dej **Deploy**.
+4. Za chvíli dostaneš adresu typu `lehci-na-kole.vercel.app`.
+5. Zpátky ve Firebase: **Authentication → Settings → Authorized domains → Add domain** a vlož `lehci-na-kole.vercel.app`. Bez toho nepůjde přihlášení přes Google.
+
+Každá změna nahraná na GitHub se na Vercelu nasadí sama.
+
+### Alternativa: Firebase Hosting místo Vercelu
+```
+npm install -g firebase-tools
+firebase login
+firebase use --add            (vyber svůj projekt)
+firebase deploy
+```
+Nasadí web i pravidla databáze. Adresa bude `tvuj-projekt.web.app`.
+
+### 4. Přenos dat ze současné verze v Claude
+1. Ve staré verzi (odkaz v Claude) otevři **Víc → Export a záloha → Stáhnout zálohu** (nebo *Kopírovat zálohu* a ulož text do souboru `.json`).
+2. V nové aplikaci se přihlas a dej **Víc → Obnovit ze zálohy** a vyber soubor.
+
+### 5. Do mobilu
+- **Android (Chrome):** otevři adresu, v aplikaci Víc dej **Nainstalovat aplikaci**, nebo menu ⋮ → *Přidat na plochu*.
+- **iPhone (Safari):** Sdílet → **Přidat na plochu**.
+
+## Poznámky
+- **Čtečka čárových kódů kamerou** funguje v Chrome na Androidu. Na iPhonu napíšeš číslo pod kódem a výrobek se dohledá stejně.
+- **Hlas trenéra a diktování** používají hlasové funkce prohlížeče. Diktování funguje v Chrome a Edge, v Safari použij mikrofon na klávesnici.
+- **Fotky pokroku** zůstávají jen v zařízení (soukromí).
+- **Po úpravě souborů** zvyš v `sw.js` číslo verze (`lehci-v1` → `lehci-v2`), aby se telefonům nahrála nová verze.
+- **Ceny potravin** jsou orientační (listopad 2026), přepíšeš je v aplikaci v Jídle → Ceny potravin.
+- **Bezplatné limity** Firebase (Spark) a Vercelu (Hobby) jsou pro jednoho až pár uživatelů víc než dost.
+- **Výzva s přáteli:** kamarád otevře stejnou adresu, přihlásí se a v Pokroku dá *Zapojit se*.
+
+Aplikace nenahrazuje lékaře. Při bolesti, zdravotních potížích nebo užívání léků se poraď s odborníkem.

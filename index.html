@@ -1,0 +1,647 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0b0e12">
+<meta name="description" content="Lehčí na kole – hubnutí, trénink na kole, bruslích i v posilovně, jídelníčky a pokrok.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>Lehčí na kole</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: sportovní, technický, sebevědomý — jako cyklocomputer a tréninková appka
+   IDEA: palubní deska jezdce: kruhy aktivity, telemetrie, mapa s vrstevnicemi
+   PICTURE: kruhy dne (kcal, bílkoviny, voda, kroky) + profil trasy k cílové váze
+   COLOUR/TYPE: grafit, závodní oranžovočervená, reflexní limetka, ledová modrá; Barlow Condensed + Barlow + JetBrains Mono na data
+   LAYOUT: horní lišta, karta palubní desky, obsah po kartách, dolní lišta s ikonami */
+:root{color-scheme:light dark;
+--bg:light-dark(#eef0f3,#090c10);--card:light-dark(rgba(255,255,255,.86),rgba(22,27,34,.78));--card2:light-dark(#fff,#151a21);
+--ink:light-dark(#0f141a,#eef2f6);--mut:light-dark(#5a6472,#8d97a5);--line:light-dark(rgba(15,20,26,.09),rgba(255,255,255,.08));
+--soft:light-dark(rgba(15,20,26,.05),rgba(255,255,255,.05));--asf:light-dark(#1b222b,#2b333e);
+--red:#ff4d2e;--red2:#ff8a3d;--lime:#c6f432;--cyan:#3cc8ff;--vio:#a385ff;
+--glow:light-dark(0 10px 30px rgba(15,20,26,.08),0 10px 40px rgba(0,0,0,.45));
+--fig:light-dark(#46505d,#d6dde6);--figd:light-dark(#98a2af,#717c89);--eq:light-dark(#b9c1cb,#3a4350);--eq2:light-dark(#8e98a5,#5b6573);
+--mono:"JetBrains Mono",ui-monospace,monospace;--head:"Barlow Condensed",system-ui,sans-serif}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html{scroll-padding-top:72px}
+body{margin:0;color:var(--ink);font:16px/1.55 Barlow,system-ui,sans-serif;overflow-x:clip;min-height:100vh;padding-bottom:calc(84px + env(safe-area-inset-bottom));
+ background:radial-gradient(900px 500px at 85% -10%,color-mix(in srgb,var(--red) 16%,transparent),transparent 60%),radial-gradient(700px 500px at -10% 30%,color-mix(in srgb,var(--cyan) 10%,transparent),transparent 60%),var(--bg);background-attachment:fixed}
+body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;opacity:light-dark(.5,.35);
+ background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='400' height='400' fill='none' stroke='%238d97a5' stroke-width='.7' opacity='.35'%3E%3Cpath d='M-20 80c60-40 120 30 190 0s130-60 250 10'/%3E%3Cpath d='M-20 120c70-40 120 40 200 5s120-60 240 15'/%3E%3Cpath d='M-20 170c80-30 130 50 210 10s110-50 230 20'/%3E%3Cpath d='M-20 230c60-20 140 40 220 5s120-40 220 25'/%3E%3Cpath d='M-20 290c90-30 120 30 200 0s140-50 240 20'/%3E%3Cpath d='M-20 350c70-20 140 30 220 0s120-40 220 20'/%3E%3C/svg%3E")}
+h1,h2,h3{font-family:var(--head);line-height:1.05;margin:0;text-wrap:balance;letter-spacing:.01em}
+h2{font-size:30px;margin-bottom:12px}h3{font-size:22px;margin-bottom:8px}
+.wrap{max-width:760px;margin:0 auto}
+/* horní lišta */
+.appbar{position:sticky;top:0;z-index:6;padding-top:env(safe-area-inset-top);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);background:light-dark(rgba(238,240,243,.75),rgba(9,12,16,.7));border-bottom:1px solid var(--line)}
+.ab{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px max(4vw,14px)}
+.brand{display:flex;align-items:center;gap:10px}.brand b{font-family:var(--head);font-size:22px;display:block;line-height:1;white-space:nowrap}
+.brand span{font:12px/1.3 var(--mono);color:var(--mut)}
+.logo{width:38px;height:38px;border-radius:12px;background:linear-gradient(135deg,var(--red),var(--red2));padding:6px;box-shadow:0 6px 18px color-mix(in srgb,var(--red) 45%,transparent);flex:none}
+.streak{display:flex;align-items:center;gap:6px;padding:6px 12px;border-radius:99px;background:var(--soft);border:1px solid var(--line);font:600 15px var(--mono)}
+.streak svg{width:18px;height:18px}.streak span{color:var(--mut);font-size:12px;white-space:nowrap}.streak{flex:none}
+/* palubní deska */
+.dash{padding:14px max(4vw,14px) 0}.dash[hidden]{display:none}
+.hcard{position:relative;overflow:hidden;border-radius:24px;padding:18px;color:#eef2f6;
+ background:linear-gradient(160deg,#1c232d 0%,#11161c 55%,#0c1015 100%);box-shadow:0 20px 50px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.07)}
+.hcard::after{content:"";position:absolute;right:-80px;top:-80px;width:260px;height:260px;border-radius:50%;background:radial-gradient(circle,color-mix(in srgb,var(--red) 35%,transparent),transparent 70%);pointer-events:none}
+.hgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;align-items:center;position:relative;z-index:1}
+.ringbox{position:relative;aspect-ratio:1;max-width:230px;width:100%;justify-self:center}
+.ringbox svg{width:100%;height:100%;display:block;filter:drop-shadow(0 0 10px rgba(255,77,46,.25))}
+.rc{position:absolute;inset:0;display:grid;place-content:center;text-align:center}
+.rc b{font:700 clamp(22px,6vw,30px)/1 var(--head)}.rc span{font:9px var(--mono);color:#8d97a5}
+.ring{transition:stroke-dashoffset 1.2s cubic-bezier(.2,.8,.2,1)}
+.hstats{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.hs{background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.06);border-radius:14px;padding:10px}
+.lbl{display:block;font:11px var(--mono);color:#8d97a5;letter-spacing:.06em}
+.hs b{font:700 26px/1.1 var(--head)}.hs i{font:12px var(--mono);color:#8d97a5;font-style:normal;margin-left:3px}
+.hs em{display:block;font:12px var(--mono);font-style:normal;color:var(--lime)}
+.legend{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-top:14px;position:relative;z-index:1}
+.legend div{font:12px/1.3 var(--mono);color:#aeb6c2}.legend b{display:block;font:600 15px var(--mono);color:#fff}
+.legend i{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:5px}
+.qw{display:flex;gap:8px;margin-top:14px;position:relative;z-index:1}.qw input{flex:1;background:rgba(255,255,255,.06);color:#fff;border-color:rgba(255,255,255,.12)}
+.fig{position:relative;height:120px;margin:12px -18px -18px}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+/* dolní lišta */
+nav{position:fixed;left:0;right:0;bottom:0;z-index:8;display:flex;justify-content:center;padding:8px 8px calc(8px + env(safe-area-inset-bottom));
+ background:light-dark(rgba(255,255,255,.82),rgba(12,15,20,.82));backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border-top:1px solid var(--line)}
+nav .nv{display:flex;width:100%;max-width:560px;position:relative}
+nav button{flex:1;background:none;border:0;color:var(--mut);font:600 12px Barlow,system-ui,sans-serif;padding:6px 2px;min-height:54px;cursor:pointer;display:grid;justify-items:center;gap:3px;border-radius:14px;transition:color .25s,transform .15s;position:relative;z-index:1}
+nav button svg{width:24px;height:24px;transition:transform .3s cubic-bezier(.3,1.6,.5,1)}
+nav button[aria-selected=true]{color:var(--red)}nav button[aria-selected=true] svg{transform:translateY(-2px) scale(1.12)}
+nav button:active{transform:scale(.92)}
+.pill{position:absolute;top:2px;bottom:2px;border-radius:14px;background:color-mix(in srgb,var(--red) 13%,transparent);transition:left .35s cubic-bezier(.3,1.3,.5,1),width .35s;z-index:0}
+:focus-visible{outline:3px solid var(--lime);outline-offset:2px}
+main{padding:16px max(4vw,14px) 32px}
+section[hidden]{display:none}
+@media(prefers-reduced-motion:no-preference){main section:not([hidden]){animation:enter .45s cubic-bezier(.2,.8,.2,1)}@keyframes enter{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+ .card{animation:enter .5s cubic-bezier(.2,.8,.2,1) both}.card:nth-child(2){animation-delay:.05s}.card:nth-child(3){animation-delay:.1s}.card:nth-child(4){animation-delay:.15s}.card:nth-child(n+5){animation-delay:.2s}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:16px;margin-bottom:14px;box-shadow:var(--glow);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);position:relative}
+.card>h2:first-child,.card>h3:first-child{display:flex;align-items:center;gap:8px}
+.card>h2:first-child::before,.card>h3:first-child::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--red);box-shadow:0 0 0 4px color-mix(in srgb,var(--red) 20%,transparent);flex:none}
+.mut{color:var(--mut);font-size:15px}.small{font-size:13px}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.btn{background:linear-gradient(135deg,var(--red),var(--red2));color:#fff;border:0;border-radius:12px;font:600 16px Barlow,system-ui,sans-serif;padding:0 16px;min-height:44px;cursor:pointer;box-shadow:0 6px 16px color-mix(in srgb,var(--red) 30%,transparent);transition:transform .12s,box-shadow .2s,filter .2s}
+.btn:hover{filter:brightness(1.06)}.btn:active{transform:scale(.96)}
+.btn.ghost{background:var(--soft);color:var(--ink);border:1px solid var(--line);box-shadow:none}
+.btn.sm{min-height:36px;padding:0 12px;font-size:14px;border-radius:10px}
+.btn.done{background:linear-gradient(135deg,#a8e21f,var(--lime));color:#11160a;box-shadow:0 6px 16px rgba(198,244,50,.3)}
+.btn.on{background:var(--asf);color:#fff;border-color:transparent}
+.btn[disabled]{opacity:.4}
+input,select,textarea{font:16px Barlow,system-ui,sans-serif;color:var(--ink);background:var(--soft);border:1px solid var(--line);border-radius:12px;min-height:44px;padding:0 12px;max-width:100%;transition:border-color .2s,box-shadow .2s}
+input:focus,select:focus,textarea:focus{outline:0;border-color:var(--red);box-shadow:0 0 0 3px color-mix(in srgb,var(--red) 25%,transparent)}
+textarea{padding:8px 12px;width:100%;min-height:70px}
+label{font-size:14px;color:var(--mut);display:grid;gap:4px}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}
+.tag{display:inline-block;font:600 12px var(--mono);padding:2px 9px;border-radius:99px;background:var(--soft);border:1px solid var(--line)}
+.tag.kolo{background:color-mix(in srgb,var(--red) 16%,transparent);color:var(--red);border-color:transparent}
+.tag.brusle{background:color-mix(in srgb,var(--lime) 18%,transparent);color:light-dark(#4d6100,var(--lime));border-color:transparent}
+.tag.sila{background:color-mix(in srgb,var(--cyan) 16%,transparent);color:light-dark(#00688f,var(--cyan));border-color:transparent}
+.tag.chuze{background:color-mix(in srgb,var(--vio) 16%,transparent);color:light-dark(#5a3fc0,var(--vio));border-color:transparent}
+.week{list-style:none;margin:0;padding:0}
+.week li{display:grid;grid-template-columns:40px 1fr auto;gap:10px;align-items:start;padding:12px 8px;border-bottom:1px solid var(--line);border-radius:12px;transition:background .2s}
+.week li.today{background:linear-gradient(90deg,color-mix(in srgb,var(--red) 14%,transparent),transparent);border-bottom-color:transparent}
+.week li.pick{outline:2px dashed var(--red)}
+.day{font:700 22px var(--head);text-align:center}
+.min{font:600 16px var(--mono);white-space:nowrap;text-align:right}
+.seg{display:flex;gap:6px;overflow-x:auto;padding:4px;margin-bottom:10px;background:var(--soft);border-radius:14px;border:1px solid var(--line);scrollbar-width:none}
+.seg::-webkit-scrollbar{display:none}
+.seg button{flex:none;border:0;background:transparent;color:var(--mut);border-radius:10px;padding:0 13px;min-height:38px;font:600 14px Barlow,system-ui,sans-serif;cursor:pointer;transition:background .25s,color .25s}
+.seg button[aria-pressed=true]{background:var(--card2);color:var(--ink);box-shadow:0 2px 8px rgba(0,0,0,.18)}
+.meal{padding:12px 0;border-bottom:1px solid var(--line)}
+.mh{display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:start}
+.num{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.ck{width:24px;height:24px;margin:2px 0 0;accent-color:var(--red);flex:none}
+.tot{display:flex;flex-wrap:wrap;gap:4px 12px;justify-content:space-between;font:700 22px var(--head);padding-top:10px}
+.ex{display:grid;grid-template-columns:1fr auto;gap:10px;padding:9px 0;border-bottom:1px dashed var(--line);align-items:center}
+.bar{height:10px;border-radius:99px;background:var(--soft);overflow:hidden;margin:8px 0;border:1px solid var(--line)}
+.bar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,var(--red),var(--red2));position:relative;overflow:hidden;transition:width .9s cubic-bezier(.2,.8,.2,1)}
+.bar.ok i{background:linear-gradient(90deg,#8ccf12,var(--lime))}
+@media(prefers-reduced-motion:no-preference){.bar i::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,transparent,rgba(255,255,255,.35),transparent);transform:translateX(-100%);animation:shine 2.6s infinite}@keyframes shine{60%,100%{transform:translateX(100%)}}}
+.wfig{position:relative;height:240px}.wfig>svg{position:absolute;inset:0;width:100%;height:100%}
+.kfig{position:relative;height:150px}.kfig>svg{position:absolute;inset:0;width:100%;height:100%}
+.x{background:none;border:0;color:var(--mut);cursor:pointer;min-width:40px;min-height:36px;font-size:20px;border-radius:10px}.x:hover{background:var(--soft)}
+.res{font:700 40px/1 var(--head);background:linear-gradient(135deg,var(--red),var(--red2));-webkit-background-clip:text;background-clip:text;color:transparent}
+ul.tips{padding-left:20px;margin:0}ul.tips li{margin-bottom:6px}ul.tips li::marker{color:var(--red)}
+.glass{display:flex;gap:5px;flex-wrap:wrap;margin:8px 0}.glass span{width:20px;height:28px;border:2px solid var(--cyan);border-radius:3px 3px 7px 7px;opacity:.6;transition:background .3s}.glass span.f{background:linear-gradient(180deg,#8be3ff,var(--cyan));opacity:1;box-shadow:0 0 10px color-mix(in srgb,var(--cyan) 50%,transparent)}
+.badges{display:grid;grid-template-columns:repeat(auto-fill,minmax(105px,1fr));gap:8px}
+.badge{border:1px solid var(--line);border-radius:16px;padding:12px 8px;text-align:center;font-size:13px;opacity:.4;background:var(--soft);filter:grayscale(1)}
+.badge.got{opacity:1;filter:none;border-color:color-mix(in srgb,var(--red) 50%,transparent);background:linear-gradient(160deg,color-mix(in srgb,var(--red) 14%,transparent),transparent)}
+.badge b{display:block;font:700 26px var(--head);color:var(--red)}
+.photos{display:grid;grid-template-columns:repeat(auto-fill,minmax(100px,1fr));gap:8px}
+.photos figure{margin:0;position:relative}.photos img{width:100%;aspect-ratio:3/4;object-fit:cover;border-radius:12px;display:block}
+.photos figcaption{font-size:13px;color:var(--mut)}
+.alert{border-color:color-mix(in srgb,var(--red) 60%,transparent);background:linear-gradient(160deg,color-mix(in srgb,var(--red) 12%,transparent),var(--card))}
+.cele{border-color:color-mix(in srgb,var(--lime) 60%,transparent);background:linear-gradient(160deg,color-mix(in srgb,var(--lime) 12%,transparent),var(--card))}
+details summary{cursor:pointer}
+.overlay,.wk{--fig:#d6dde6;--figd:#717c89;--eq:#3a4350;--eq2:#5b6573}
+.overlay{position:fixed;inset:0;z-index:20;background:radial-gradient(600px 400px at 50% 30%,#2a1a17,#0b0e12 70%);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:24px;text-align:center;--ink:#fff;--mut:#8d97a5}
+.overlay[hidden]{display:none}
+.tring{position:relative;width:min(50vw,210px);aspect-ratio:1}.tring svg{position:absolute;inset:0;width:100%;height:100%}
+.clock{position:absolute;inset:0;display:grid;place-content:center;font:700 clamp(40px,12vw,64px)/1 var(--head);color:var(--lime)}
+.overlay .btn.ghost{color:#fff;border-color:rgba(255,255,255,.2)}
+.toast{position:fixed;left:50%;bottom:calc(92px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:30;background:rgba(27,33,41,.92);backdrop-filter:blur(12px);color:#fff;border-radius:14px;padding:8px 8px 8px 16px;display:flex;gap:12px;align-items:center;box-shadow:0 10px 30px rgba(0,0,0,.4);max-width:92vw;border:1px solid rgba(255,255,255,.1)}
+.toast[hidden]{display:none}.toast button{background:var(--lime);color:#11160a;border:0;border-radius:10px;min-height:38px;padding:0 14px;font:600 15px Barlow,system-ui,sans-serif}
+.cl{display:flex;gap:10px;align-items:flex-start;flex-wrap:nowrap;color:var(--ink);font-size:16px;cursor:pointer}
+.gview{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:16px;margin-top:12px;align-items:start}
+.gfig{background:radial-gradient(circle at 50% 40%,var(--card2),var(--soft));border:1px solid var(--line);border-radius:18px;aspect-ratio:1}.gfig svg{width:100%;height:100%;display:block}
+.gview ol,.gview ul{padding-left:20px;margin:6px 0}.gview li{margin-bottom:4px}
+.warn li::marker{color:var(--red)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.gchips{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 8px;scroll-snap-type:x mandatory;scrollbar-width:none}.gchips::-webkit-scrollbar{display:none}
+.gchip{flex:none;scroll-snap-align:start;width:86px;border:1px solid var(--line);background:var(--soft);border-radius:14px;padding:4px 4px 6px;cursor:pointer;color:var(--ink);font:600 12px/1.2 Barlow,system-ui,sans-serif;text-align:center;transition:border-color .2s,transform .15s}
+.gchip svg{width:76px;height:76px;display:block;margin:0 auto 2px}.gchip.on{border-color:var(--red);background:color-mix(in srgb,var(--red) 12%,transparent)}.gchip:active{transform:scale(.95)}
+.gctl{display:grid;gap:8px;margin-top:10px}.gctl .seg{margin:0}
+.gctl .row{justify-content:space-between}
+.hint{font:11px var(--mono);color:var(--mut)}
+.thumb{width:46px;height:46px;flex:none;border-radius:12px;background:var(--soft);border:1px solid var(--line)}
+.exrow{display:flex;gap:10px;align-items:flex-start}
+.sico{width:22px;height:22px;flex:none;vertical-align:-5px;margin-right:6px;color:var(--red)}
+.wk{position:fixed;inset:0;z-index:22;background:radial-gradient(700px 500px at 50% 0%,#2a1a17,#0b0e12 70%);color:#eef2f6;display:flex;flex-direction:column;overflow-y:auto}
+.wk[hidden]{display:none}
+.wkin{max-width:520px;width:100%;margin:0 auto;padding:16px 18px calc(24px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:12px;min-height:100%}
+.wkh{display:flex;justify-content:space-between;align-items:center;gap:10px;font:12px var(--mono);color:#8d97a5}
+.wkbar{height:5px;border-radius:9px;background:rgba(255,255,255,.08);overflow:hidden}.wkbar i{display:block;height:100%;background:linear-gradient(90deg,var(--red),var(--lime));transition:width .5s}
+.wkfig{background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);border-radius:20px;aspect-ratio:1.25;max-height:38vh;align-self:center;width:100%}.wkfig svg{width:100%;height:100%;display:block}
+.wk h2{font-size:34px;margin:0}.wk .mut{color:#8d97a5}
+.sets{display:flex;gap:6px;flex-wrap:wrap}.sets span{font:600 13px var(--mono);padding:5px 10px;border-radius:99px;border:1px solid rgba(255,255,255,.12);color:#aeb6c2}.sets span.d{background:color-mix(in srgb,var(--lime) 18%,transparent);color:var(--lime);border-color:transparent}.sets span.c{border-color:var(--red);color:#fff}
+.wk input{background:rgba(255,255,255,.06);color:#fff;border-color:rgba(255,255,255,.14);font:600 22px var(--mono);text-align:center;min-height:56px}
+.wk label{color:#8d97a5}
+.stepper{display:grid;grid-template-columns:44px 1fr 44px;gap:6px;align-items:center}.stepper button{min-height:56px;border-radius:12px;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.06);color:#fff;font:600 22px Barlow,system-ui,sans-serif;cursor:pointer}
+.sumgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.sumgrid div{background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.08);border-radius:16px;padding:12px}
+.sumgrid b{display:block;font:700 30px var(--head)}
+.heat{display:grid;grid-auto-flow:column;grid-template-rows:repeat(7,1fr);gap:3px;overflow-x:auto;padding-bottom:4px}
+.heat i{width:13px;height:13px;border-radius:3px;background:var(--soft);border:1px solid var(--line)}
+.heat i.l1{background:color-mix(in srgb,var(--red) 30%,transparent)}.heat i.l2{background:color-mix(in srgb,var(--red) 55%,transparent)}.heat i.l3{background:var(--red)}.heat i.l4{background:var(--lime)}
+.heat i.td{outline:2px solid var(--ink);outline-offset:1px}
+.hleg{display:flex;gap:4px;align-items:center;font:11px var(--mono);color:var(--mut);margin-top:6px}.hleg i{width:11px;height:11px;border-radius:3px;display:inline-block}
+.onb{position:fixed;inset:0;z-index:40;background:radial-gradient(800px 600px at 80% -10%,#3a1a12,#090c10 65%);color:#eef2f6;display:flex;overflow-y:auto}
+.onb[hidden]{display:none}.onbin{max-width:460px;margin:auto;padding:28px 22px;width:100%;display:grid;gap:14px}
+.onb h2{font-size:38px;margin:0}.onb p{color:#aeb6c2;margin:0}.onb label{color:#8d97a5}.onb input,.onb select{background:rgba(255,255,255,.06);color:#fff;border-color:rgba(255,255,255,.14)}
+.dots{display:flex;gap:6px}.dots i{width:24px;height:4px;border-radius:9px;background:rgba(255,255,255,.15)}.dots i.on{background:var(--red)}
+.onb .seg{background:rgba(255,255,255,.05);border-color:rgba(255,255,255,.1)}.onb .seg button{color:#aeb6c2}.onb .seg button[aria-pressed=true]{background:#2b333e;color:#fff}
+.onb .btn.ghost{color:#fff;border-color:rgba(255,255,255,.15);background:rgba(255,255,255,.05)}
+#confetti{position:fixed;inset:0;z-index:60;pointer-events:none}
+.celepop{position:fixed;left:50%;top:40%;transform:translate(-50%,-50%) scale(.8);z-index:61;background:linear-gradient(160deg,#232b35,#12171d);color:#fff;border:1px solid rgba(255,255,255,.1);border-radius:24px;padding:22px 26px;text-align:center;box-shadow:0 30px 80px rgba(0,0,0,.5);opacity:0;pointer-events:none;transition:opacity .3s,transform .4s cubic-bezier(.3,1.6,.5,1);min-width:240px}
+.celepop.on{opacity:1;transform:translate(-50%,-50%) scale(1)}.celepop b{display:block;font:700 30px var(--head)}.celepop .medal{width:64px;height:64px;margin:0 auto 8px;border-radius:50%;display:grid;place-content:center;font:700 22px var(--head);background:linear-gradient(135deg,var(--red),var(--red2));box-shadow:0 0 30px color-mix(in srgb,var(--red) 60%,transparent)}
+.swp{touch-action:pan-y;transition:transform .2s}
+.fab{position:fixed;right:max(14px,calc(50vw - 380px));bottom:calc(88px + env(safe-area-inset-bottom));z-index:9;display:flex;align-items:center;gap:8px;padding:0 18px 0 14px;height:52px;border-radius:99px;border:0;cursor:pointer;color:#fff;font:700 16px Barlow,system-ui,sans-serif;background:linear-gradient(135deg,var(--red),var(--red2));box-shadow:0 10px 30px color-mix(in srgb,var(--red) 45%,transparent)}
+.fab svg{width:24px;height:24px}.fab:active{transform:scale(.95)}
+.sheet{position:fixed;inset:0;z-index:30;background:rgba(0,0,0,.5);display:flex;align-items:flex-end;justify-content:center}.sheet[hidden]{display:none}
+.sheetin{background:var(--card2);width:100%;max-width:640px;height:min(88vh,760px);border-radius:24px 24px 0 0;display:flex;flex-direction:column;border:1px solid var(--line);box-shadow:0 -20px 60px rgba(0,0,0,.4)}
+@media(prefers-reduced-motion:no-preference){.sheet:not([hidden]) .sheetin{animation:up .35s cubic-bezier(.2,.8,.2,1)}@keyframes up{from{transform:translateY(40px);opacity:0}}}
+.shh{display:flex;align-items:center;justify-content:space-between;padding:14px 16px;border-bottom:1px solid var(--line)}
+.msgs{flex:1;overflow-y:auto;padding:14px 16px;display:flex;flex-direction:column;gap:10px}
+.msg{max-width:88%;padding:10px 14px;border-radius:18px;white-space:pre-wrap;line-height:1.45}
+.msg.u{align-self:flex-end;background:linear-gradient(135deg,var(--red),var(--red2));color:#fff;border-bottom-right-radius:6px}
+.msg.a{align-self:flex-start;background:var(--soft);border:1px solid var(--line);border-bottom-left-radius:6px}
+.msg.n{align-self:center;font:12px var(--mono);color:var(--mut);background:none;padding:2px}
+.cin{display:flex;gap:8px;padding:10px 12px calc(10px + env(safe-area-inset-bottom));border-top:1px solid var(--line);align-items:flex-end}
+.cin textarea{min-height:46px;max-height:120px;resize:none;flex:1}
+.mic{width:46px;height:46px;border-radius:50%;border:1px solid var(--line);background:var(--soft);color:var(--ink);cursor:pointer;display:grid;place-items:center;flex:none}
+.mic[hidden]{display:none}.mic svg{width:22px;height:22px}.mic.on{background:var(--red);color:#fff;border-color:transparent;box-shadow:0 0 0 6px color-mix(in srgb,var(--red) 25%,transparent)}
+.qchips{display:flex;gap:6px;overflow-x:auto;padding:0 12px 8px;scrollbar-width:none}.qchips button{flex:none}
+.aiout{margin-top:10px}.aiout:empty{display:none}
+.spin{display:inline-block;width:14px;height:14px;border:2px solid var(--line);border-top-color:var(--red);border-radius:50%;vertical-align:-2px;margin-right:6px}
+@media(prefers-reduced-motion:no-preference){.spin{animation:rot 1s linear infinite}@keyframes rot{to{transform:rotate(360deg)}}}
+.cmp{position:relative;aspect-ratio:3/4;max-width:340px;border-radius:14px;overflow:hidden;margin:10px auto 6px}.cmp img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.cmp .lab{position:absolute;bottom:8px;font:11px var(--mono);background:rgba(0,0,0,.6);color:#fff;padding:3px 8px;border-radius:99px}
+.cmp input[type=range]{position:absolute;left:0;right:0;bottom:36px;width:100%;min-height:0;background:none;border:0}
+.ai-only[hidden]{display:none}
+.login{position:fixed;inset:0;z-index:70;background:radial-gradient(800px 600px at 80% -10%,#3a1a12,#090c10 65%);color:#eef2f6;display:flex;overflow-y:auto}.login[hidden]{display:none}
+.login input{background:rgba(255,255,255,.06);color:#fff;border-color:rgba(255,255,255,.14);width:100%}.login .btn.ghost{color:#fff;border-color:rgba(255,255,255,.15);background:rgba(255,255,255,.05)}
+.scan video{width:100%;max-width:420px;border-radius:16px;background:#000;aspect-ratio:3/4;object-fit:cover}
+
+.splash{position:fixed;inset:0;z-index:50;display:grid;place-content:center;justify-items:center;gap:14px;background:#090c10;color:#fff;transition:opacity .5s,visibility .5s}
+.splash.out{opacity:0;visibility:hidden}.splash .logo{width:72px;height:72px;border-radius:22px;padding:12px}
+.splash p{font:13px var(--mono);color:#8d97a5;margin:0}
+.splash .ld{width:140px;height:3px;border-radius:9px;background:rgba(255,255,255,.1);overflow:hidden}.splash .ld i{display:block;height:100%;width:40%;background:linear-gradient(90deg,var(--red),var(--lime));animation:load 1s ease-in-out infinite}
+@keyframes load{0%{transform:translateX(-100%)}100%{transform:translateX(250%)}}
+@media(prefers-reduced-motion:no-preference){.pop{animation:pop .6s ease}@keyframes pop{0%{transform:scale(.9);opacity:0}60%{transform:scale(1.03)}100%{transform:none;opacity:1}}
+ .logo{animation:breathe 3s ease-in-out infinite}@keyframes breathe{50%{box-shadow:0 6px 26px color-mix(in srgb,var(--red) 70%,transparent)}}}
+@media(max-width:600px){.gview{grid-template-columns:1fr}.gfig{max-width:320px;margin:0 auto;width:100%}}
+@media(max-width:420px){.brand b{font-size:20px}.streak span{display:none}.streak{padding:6px 10px}
+.hgrid{grid-template-columns:1fr}.ringbox{max-width:200px}.legend{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+</head>
+<body>
+<div class="splash" id="splash"><svg class="logo" viewBox="0 0 32 32" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="21" r="5"/><circle cx="24" cy="21" r="5"/><path d="M8 21l5-9h7l4 9M13 12l3 9h-8M18 8h3"/></svg><b style="font:700 28px var(--head)">Lehčí na kole</b><div class="ld"><i></i></div><p>načítám tvoje data…</p></div>
+<header class="appbar"><div class="wrap ab">
+  <div class="brand"><svg class="logo" viewBox="0 0 32 32" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="21" r="5"/><circle cx="24" cy="21" r="5"/><path d="M8 21l5-9h7l4 9M13 12l3 9h-8M18 8h3"/></svg><div><b>Lehčí na kole</b><span id="heroSub"></span></div></div>
+  <div class="row" style="flex-wrap:nowrap;gap:6px"><div class="streak" id="lvChip" title="Úroveň"><b id="lvN">1</b><span>lvl</span></div><div class="streak" title="Dní v řadě"><svg viewBox="0 0 24 24" fill="var(--red)" aria-hidden="true"><path d="M12 2c1 4 5 6 5 11a5 5 0 0 1-10 0c0-2 1-3 2-4 0 2 1 3 2 3 0-4-1-6 1-10z"/></svg><b id="sStreak">0</b><span>v řadě</span></div></div>
+</div></header>
+<div class="dash wrap" id="dash"><div class="hcard">
+  <div class="hgrid">
+    <div class="ringbox"><svg id="rings" viewBox="0 0 200 200" aria-label="Kruhy dne"></svg><div class="rc"><b id="rKcal">0</b><span id="rKcalL">kcal zbývá</span></div></div>
+    <div class="hstats">
+      <div class="hs"><span class="lbl">TREND</span><b id="sNow"></b><i>kg</i><em id="sDelta"></em></div>
+      <div class="hs"><span class="lbl">DO CÍLE</span><b id="left"></b></div>
+      <div class="hs"><span class="lbl">BMI</span><b id="sBmi"></b></div>
+      <div class="hs"><span class="lbl">CÍL/DEN</span><b id="sKcal"></b><i>kcal</i></div>
+    </div>
+  </div>
+  <div class="legend" id="rLeg"></div>
+  <form class="qw" id="qwForm"><input id="qwIn" type="number" step="0.1" inputmode="decimal" placeholder="Dnešní váha v kg" aria-label="Rychlý zápis váhy"><button class="btn">Zapsat</button></form>
+  <div class="fig"><svg id="route" aria-label="Profil cesty k cílové váze"></svg></div>
+</div></div>
+<main class="wrap">
+<!-- DNES -->
+<section id="dnes">
+  <div id="alerts"></div>
+  <div class="card"><h3>Dnešní plán</h3><div id="dpOut"></div></div>
+  <div class="card ai-only" id="mornCard"><h3>Ranní zpráva od trenéra</h3><div id="mornOut" style="white-space:pre-wrap"></div><button class="btn sm" id="mornGo" style="margin-top:8px">Připravit dnešní zprávu</button></div>
+  <div class="card">
+    <h3>Rychlý zápis</h3>
+    <p class="mut small">Napiš nebo nadiktuj, co jsi snědl nebo odcvičil, oddělené čárkou: „2 rohlíky, 3 plátky šunka, 250 g tvaroh“, „váha 95,8“, „dřep 60 kg 3x10“, „kolo 50 min 18 km“, „2 sklenice vody“. Na mobilu použij mikrofon na klávesnici.</p>
+    <div class="row" style="flex-wrap:nowrap;align-items:flex-end"><textarea id="qlIn" placeholder="Co jsi dnes jedl nebo cvičil?" style="flex:1;min-height:46px" aria-label="Rychlý zápis"></textarea><button class="mic" id="qlMic" hidden aria-label="Diktovat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button></div>
+    <div class="row" style="margin-top:8px"><button class="btn" id="qlGo">Zapsat</button><button class="btn ghost sm" id="scanBtn">Skenovat čárový kód</button><label class="btn ghost sm ai-only" style="display:inline-flex;align-items:center;cursor:pointer">Foto jídla<input type="file" id="fPhoto" accept="image/*" capture="environment" hidden></label><label class="btn ghost sm ai-only" style="display:inline-flex;align-items:center;cursor:pointer">Foto etikety<input type="file" id="fLabel" accept="image/*" capture="environment" hidden></label></div>
+    <div class="aiout" id="qlOut"></div>
+  </div>
+  <div class="card" id="todayCard"></div>
+  <div class="card">
+    <h3>Jídlo dnes <span id="dayScore" class="tag" style="margin-left:auto"></span></h3>
+    <div class="row" style="justify-content:space-between"><span id="eatTxt"></span><span class="mut" id="eatLeft"></span></div>
+    <div class="bar" id="eatBar"><i></i></div>
+    <div id="eatList"></div>
+    <h3 style="margin-top:14px;font-size:19px">Hledat potravinu nebo recept</h3>
+    <input id="fsQ" placeholder="např. tvaroh, rýže, můj recept…" style="width:100%" aria-label="Hledat potravinu">
+    <div id="fsRes"></div>
+    <h3 style="margin-top:14px;font-size:19px">Snědl jsem něco mimo plán</h3>
+    <div class="row"><select id="qSel" aria-label="Rychlé přidání"></select><button class="btn sm" id="qAdd">Přidat</button></div>
+    <form class="row" id="cForm" style="margin-top:8px"><input id="cName" placeholder="Vlastní jídlo" style="flex:1 1 100%" aria-label="Název"><input id="cKc" type="number" placeholder="kcal" style="flex:1;width:84px" inputmode="numeric" aria-label="kcal"><input id="cP" type="number" placeholder="bílk. g" style="flex:1;width:84px" inputmode="numeric" aria-label="Bílkoviny"><button class="btn sm">Přidat</button></form>
+    <div id="extraList"></div>
+  </div>
+  <div class="card" id="supCard"><h3>Doplňky</h3><div id="supList"></div></div>
+  <div class="card">
+    <h3>Pitný režim</h3>
+    <div class="row" style="justify-content:space-between"><span id="waterTxt"></span><span class="row"><button class="btn ghost sm" id="wMinus" aria-label="Ubrat sklenici">−</button><button class="btn sm" id="wPlus">+ sklenice</button></span></div>
+    <div class="glass" id="glass"></div>
+  </div>
+  <div class="card">
+    <h3>Káva a alkohol</h3>
+    <div class="chips" id="drBtns"></div>
+    <div id="drList" style="margin-top:8px"></div>
+    <p class="mut small" id="drTip"></p>
+  </div>
+  <div class="card">
+    <h3>Kroky, spánek a energie</h3>
+    <div class="grid2">
+      <label>Kroky dnes (cíl 8 000+)<input id="mK" type="number" min="0" max="80000" step="500" inputmode="numeric"></label>
+      <label>Spánek (hodin)<input id="mS" type="number" step="0.5" min="0" max="14" inputmode="decimal"></label>
+      <label>Energie<select id="mE"><option value="">–</option><option value="1">1 vyčerpaný</option><option value="2">2</option><option value="3">3 normál</option><option value="4">4</option><option value="5">5 nabitý</option></select></label>
+      <label>Svalová únava<select id="mU"><option value="">–</option><option value="1">1 žádná</option><option value="2">2</option><option value="3">3 mírná</option><option value="4">4</option><option value="5">5 rozbitý</option></select></label>
+      <label>Hlad<select id="mH"><option value="">–</option><option value="1">1 skoro žádný</option><option value="2">2</option><option value="3">3 běžný</option><option value="4">4</option><option value="5">5 vlčí</option></select></label>
+    </div>
+  </div>
+</section>
+
+<!-- JÍDLO -->
+<section id="jidlo" hidden>
+  <div class="card">
+    <h2>Jídelníček</h2>
+    <div class="seg" id="styleSeg">
+      <button data-s="vse">Pestře</button><button data-s="l">Levně</button><button data-s="b">Hodně bílkovin</button><button data-s="v">Bez masa</button><button data-s="q">Rychle</button>
+    </div>
+    <div class="seg" id="daySeg"></div>
+    <p class="mut" id="dayNote"></p>
+    <div id="menu"></div>
+    <div class="tot" id="menuTot"></div>
+    <div class="bar ok" id="fibBar" style="margin-top:12px"><i></i></div><p class="mut small" id="fibTxt"></p>
+    <div class="bar ok" id="vegBar"><i></i></div><p class="mut small" id="vegTxt"></p>
+    <button class="btn ghost" id="rerollDay">Celý den jinak</button>
+  </div>
+  <div class="card ai-only">
+    <h3>Jídelníček na míru od AI</h3>
+    <p class="mut small">Napiš, co máš rád, co nejíš a kolik času máš na vaření. AI sestaví 7 dní ze surovin, u kterých zná ceny a hodnoty, a aplikace dopočítá porce na tvůj cíl.</p>
+    <textarea id="apIn" placeholder="např. rád kuře, rýži a tvaroh, nemám rád ryby, ve všední dny max 20 minut vaření"></textarea>
+    <div class="row" style="margin-top:8px"><button class="btn" id="apGo">Sestavit týden</button><button class="btn ghost sm" id="apOn" hidden></button><button class="btn ghost sm" id="apDel" hidden>Smazat AI jídelníček</button></div>
+    <div id="apOut" class="aiout"></div>
+  </div>
+  <div class="card">
+    <h3>Týden dopředu</h3>
+    <div id="weekFood"></div>
+    <div class="bar" id="budBar"><i></i></div><p class="mut" id="budTxt"></p>
+  </div>
+  <div class="card">
+    <h3>Nákupní seznam na 7 dní</h3>
+    <p class="mut">Ťukni na položku, až ji koupíš. Co máš doma, označ „Doma“ a nepočítá se do ceny.</p>
+    <div id="shop"></div>
+    <div class="tot" id="shopTot"></div>
+    <div class="row" style="margin-top:10px"><button class="btn ghost sm" id="shopReset">Nový nákup (vymazat odškrtnutí)</button></div>
+  </div>
+  <div class="card">
+    <h3>Nastavení jídla</h3>
+    <div class="grid2">
+      <label>Jídel denně<select id="fNm"><option value="3">3</option><option value="4">4</option><option value="5">5</option></select></label>
+      <label>Volný den (+500 kcal)<select id="fFree"><option value="-1">žádný</option><option value="0">pondělí</option><option value="1">úterý</option><option value="2">středa</option><option value="3">čtvrtek</option><option value="4">pátek</option><option value="5">sobota</option><option value="6">neděle</option></select></label>
+      <label>Týdenní rozpočet (Kč)<input id="fBud" type="number" min="0" step="50" inputmode="numeric"></label>
+      <label>Porce přítelkyně (kcal)<input id="fPk" type="number" min="1000" max="3500" step="50" inputmode="numeric"></label>
+    </div>
+    <div class="row" style="margin-top:10px">
+      <button class="btn ghost sm" id="fPrep">Vařit večeři i na zítřejší oběd</button>
+      <button class="btn ghost sm" id="fTwo">Vařit pro dva</button>
+    </div>
+    <h3 style="margin-top:14px;font-size:19px">Nejím</h3>
+    <div class="chips" id="fEx"></div>
+    <h3 style="margin-top:14px;font-size:19px">Oblíbená a zakázaná jídla</h3>
+    <div id="favList" class="mut"></div>
+  </div>
+  <div class="card">
+    <h3>Vaření na týden dopředu</h3>
+    <p class="mut">Jedno odpoledne vaření a máš obědy na 4 dny. Počítá se z jídelníčku na nejbližší dny.</p>
+    <div id="prep"></div>
+  </div>
+  <div class="card">
+    <h3>Moje potraviny a recepty</h3>
+    <form class="grid2" id="cfForm"><label style="grid-column:1/-1">Nová potravina<input id="cfN" placeholder="název (např. můj müsli tyčinka)"></label><label>kcal na 100 g<input id="cfK" type="number" inputmode="decimal"></label><label>Bílkoviny na 100 g<input id="cfP" type="number" step="0.1" inputmode="decimal"></label><button class="btn ghost" style="align-self:end">Uložit potravinu</button></form>
+    <div id="cfList" style="margin-top:8px"></div>
+    <h3 style="margin-top:16px;font-size:19px">Nový recept</h3>
+    <div class="grid2"><label>Název<input id="rcN" placeholder="např. Kuřecí rizoto"></label><label>Počet porcí<input id="rcP" type="number" min="1" value="4" inputmode="numeric"></label></div>
+    <div id="rcItems" style="margin-top:8px"></div>
+    <div class="row" style="margin-top:8px"><select id="rcSel" style="flex:2" aria-label="Surovina"></select><input id="rcG" type="number" placeholder="g" style="width:90px" inputmode="numeric" aria-label="Gramy"><button class="btn ghost sm" id="rcAdd">+ přidat</button></div>
+    <p class="mut small" id="rcSum"></p><button class="btn" id="rcSave">Uložit recept</button>
+    <div id="rcList" style="margin-top:10px"></div>
+  </div>
+  <div class="card">
+    <h3>Ceny potravin</h3>
+    <p class="mut">Orientační ceny z běžného supermarketu, listopad 2026 (Kč za kg, u vajec za kus). Přepiš je podle svého obchodu a vše se přepočítá. Automaticky se ceny neaktualizují.</p>
+    <details><summary class="btn ghost sm" style="display:inline-flex;align-items:center">Upravit ceny</summary><div id="prices" class="grid2" style="margin-top:10px"></div></details>
+  </div>
+  <div class="card">
+    <h3>Pravidla, která dělají 80 % výsledku</h3>
+    <ul class="tips">
+      <li>Půl talíře zelenina, čtvrt bílkovina (maso, ryba, tvaroh, luštěniny), čtvrt příloha.</li>
+      <li>Bílkoviny v každém jídle — drží sytost a chrání svaly při hubnutí.</li>
+      <li>Pij vodu a neslazený čaj. Limonády, džusy a slazená káva jsou nejsnazší úspora.</li>
+      <li>Alkohol max. 1–2× týdně; dvě piva jsou asi 430 kcal.</li>
+      <li>Spi 7 a více hodin — po špatné noci jíš víc.</li>
+    </ul>
+    <h3 style="margin-top:14px;font-size:19px">Když tě honí mlsná</h3>
+    <ul class="tips" id="sweet"></ul>
+  </div>
+</section>
+
+<!-- TRÉNINK -->
+<section id="trenink" hidden>
+  <div class="card"><h3>Počasí na kolo a brusle</h3><div id="wx"></div></div>
+  <div class="card">
+    <h2>Týdenní plán</h2>
+    <p class="mut">Ve které dny máš na trénink čas?</p>
+    <div class="chips" id="avail"></div>
+    <div class="seg" id="seasonSeg" style="margin-top:12px"><button data-s="leto">Venku (jaro–podzim)</button><button data-s="zima">Zima / špatné počasí</button></div>
+    <p class="mut" id="phaseTxt"></p>
+    <p class="mut small">Chceš tréninky přeházet? Ťukni na „Přesunout“ u jednoho dne a pak na den, kam ho chceš dát.</p>
+    <ul class="week" id="week"></ul>
+  </div>
+  <div class="card">
+    <h3>Zapsat jízdu nebo trénink</h3>
+    <form class="grid2" id="rForm">
+      <label>Aktivita<select id="rA"><option value="kolo">Kolo</option><option value="rotoped">Rotoped / trenažér</option><option value="brusle">In-line brusle</option><option value="led">Lední bruslení</option><option value="sila">Posilování</option><option value="chuze">Chůze</option><option value="beh">Běh</option></select></label>
+      <label>Datum<input id="rD" type="date"></label>
+      <label>Minut<input id="rM" type="number" min="1" max="900" inputmode="numeric"></label>
+      <label>Km (nepovinné)<input id="rK" type="number" min="0" step="0.1" inputmode="decimal"></label>
+      <button class="btn" style="align-self:end">Uložit</button>
+    </form>
+    <p class="mut" id="rPrev"></p>
+    <label style="margin-top:8px">Nahrát jízdu z GPX souboru (export ze Stravy, Garminu, Mapy.cz)<input type="file" id="gpx" accept=".gpx,application/gpx+xml" style="padding:8px"></label>
+    <div id="rides" style="margin-top:10px"></div>
+  </div>
+  <div class="card">
+    <h3>Silový trénink</h3>
+    <p class="mut small" id="deloadTxt" hidden></p>
+    <div class="seg" id="gymSeg"><button data-g="0">Doma bez nářadí</button><button data-g="1">Posilovna</button></div>
+    <p class="mut" id="circTxt"></p>
+    <div id="circuit"></div>
+    <div class="row" style="margin-top:12px"><button class="btn" id="wkA">Trénink krok za krokem: A</button><button class="btn" id="wkB">… B</button><button class="btn ghost" id="tCirc">Časovač okruhu</button><button class="btn ghost" id="tInt">Intervaly na kole</button></div>
+  </div>
+  <div class="card" id="progCard"><h3>Program do posilovny na 12 týdnů</h3><div id="prog"></div></div>
+  <div class="card"><h3>Moje tréninky</h3><p class="mut small">Poskládej si vlastní trénink z knihovny 35 cviků.</p><div id="cuList"></div>
+    <details style="margin-top:8px"><summary class="btn ghost sm" style="display:inline-flex;align-items:center">+ Nový trénink</summary>
+    <div style="margin-top:10px"><label>Název<input id="cuN" placeholder="např. Horní polovina"></label>
+    <div id="cuItems" style="margin-top:8px"></div>
+    <div class="grid2" style="margin-top:8px"><label style="grid-column:1/-1">Cvik<select id="cuEx"></select></label><label>Série<input id="cuS" type="number" value="3" min="1" max="10" inputmode="numeric"></label><label>Opakování<input id="cuR" value="8–12" placeholder="8–12 nebo 30 s"></label></div>
+    <div class="row" style="margin-top:8px"><button class="btn ghost sm" id="cuAdd">+ Přidat cvik</button><button class="btn" id="cuSave">Uložit trénink</button></div></div></details></div>
+  <div class="card"><h3>Výkon na kole</h3><div id="ftp"></div></div>
+  <div class="card" id="guideCard">
+    <h3>Návody ke cvikům</h3>
+    <p class="mut">Vyber cvik: animace ukazuje pohyb z boku, pod ní je postup, nejčastější chyby a dýchání.</p>
+    <div class="gchips" id="gList"></div>
+    <div class="gview">
+      <div>
+        <div class="gfig"><svg id="gAnim" viewBox="0 0 200 200" role="img" aria-label="3D animace cviku, táhni pro otočení"></svg></div>
+        <div class="gctl">
+          <div class="row"><button class="btn sm" id="gPlay">Pauza</button><span class="row"><button class="btn ghost sm" id="gPrev" aria-label="Krok zpět">‹ krok</button><button class="btn ghost sm" id="gNext" aria-label="Krok vpřed">krok ›</button></span></div>
+          <div class="seg" id="gSpd"><button data-s="0.5">Zpomaleně 0,5×</button><button data-s="1">Normálně 1×</button></div>
+          <div class="seg" id="gView"><button data-v="0">Z boku</button><button data-v="-0.6">Šikmo</button><button data-v="-1.5708">Zepředu</button><button data-v="-3.1416">Zezadu</button></div>
+          <div class="seg" id="gMode"><button data-m="0">✓ Správně</button><button data-m="1">✗ Častá chyba</button></div>
+          <div class="row"><span class="hint" id="gReps">opakování 0</span><span class="hint">táhni prstem = otočení</span></div>
+        </div>
+      </div>
+      <div id="gText"></div>
+    </div>
+  </div>
+  <div class="card">
+    <h3>Mobilita 8 minut</h3>
+    <p class="mut">Ideální v den odpočinku nebo po tréninku. 5 cviků, každý 45 s, dvě kola, s animací a hlasem.</p>
+    <div id="mobList"></div>
+    <button class="btn" id="mobGo" style="margin-top:10px">Spustit mobilitu</button>
+  </div>
+  <div class="card" id="plateCard">
+    <h3>Kalkulačka kotoučů</h3>
+    <div class="row"><input id="plKg" type="number" step="2.5" placeholder="cílová váha kg" style="flex:1" inputmode="decimal" aria-label="Váha"><select id="plBar" aria-label="Osa"><option value="20">osa 20 kg</option><option value="15">osa 15 kg</option><option value="10">EZ osa 10 kg</option></select></div>
+    <p id="plOut" class="res" style="font-size:24px;margin:10px 0 0"></p>
+  </div>
+  <div class="card">
+    <h3>Rozcvička před a protažení po</h3>
+    <div class="grid2"><div><b>Rozcvička 5 min</b><ul class="tips" id="warm"></ul></div><div><b>Protažení 5 min</b><ul class="tips" id="stretch"></ul></div></div>
+  </div>
+  <div class="card">
+    <h3>Tepové zóny</h3>
+    <p class="mut" id="hrTxt"></p>
+    <div id="hr"></div>
+  </div>
+  <div class="card" id="runCard"></div>
+  <div class="card">
+    <h3>Kolik jsi spálil</h3>
+    <div class="grid2"><label>Aktivita<select id="act"></select></label><label>Minut<input id="mins" type="number" min="5" max="600" value="60" inputmode="numeric"></label></div>
+    <p><span class="res" id="burn"></span> <span class="mut">kcal (odhad)</span></p>
+    <p class="mut">Spálené kalorie si nepřijídej celé — tabulky i hodinky je obvykle nadsazují.</p>
+  </div>
+  <div class="card">
+    <h3>Kde jezdit</h3>
+    <ul class="tips">
+      <li>Na <a href="https://mapy.cz">Mapy.cz</a> zapni vrstvu „Cyklo“ — uvidíš cyklostezky a značené trasy v okolí. Plánovač tras umí i GPX, které pak nahraješ sem.</li>
+      <li>Na brusle hledej asfaltové cyklostezky podél řek a kolem přehrad — bývají rovné a bez aut. Na mapě je poznáš podle hladkého povrchu a malého převýšení.</li>
+      <li>Dobré tipy mají místní skupiny inline bruslařů na Facebooku a aplikace Strava (mapa oblíbených úseků).</li>
+      <li>V zimě: zimní stadiony mají veřejné bruslení, cyklisté jezdí na trenažéru nebo do spinningu.</li>
+      <li>Než vyrazíš ven, mrkni na předpověď. Když prší, v dnešní kartě přepni „Dnes nejdu ven“.</li>
+    </ul>
+  </div>
+</section>
+
+<!-- POKROK -->
+<section id="pokrok" hidden>
+  <div class="card"><h3>Úroveň</h3><div id="xp"></div></div>
+  <div class="card"><h3>Cíle na tento týden</h3><div id="wgoal"></div></div>
+  <div class="card"><h2>Tvoje cesta</h2><div id="road"></div></div>
+  <div class="card">
+    <h2>Vývoj váhy</h2>
+    <div class="wfig"><svg id="wChart" aria-label="Graf váhy"></svg></div>
+    <p class="mut small">Červeně zápisy, silná čára = trend (vyhlazený průměr), šedá přerušovaná = plán 0,5 kg týdně, zelená = cíl.</p>
+    <p id="pace"></p>
+  </div>
+  <div class="card"><h3>Kalendář aktivity</h3><div class="heat" id="heat"></div><div class="hleg">méně <i style="background:var(--soft)"></i><i style="background:color-mix(in srgb,var(--red) 30%,transparent)"></i><i style="background:color-mix(in srgb,var(--red) 55%,transparent)"></i><i style="background:var(--red)"></i><i style="background:var(--lime)"></i> víc · <span id="heatTxt"></span></div></div>
+  <div class="card"><h3>Síla</h3><select id="liftSel" aria-label="Cvik" style="width:100%"></select><div class="kfig" style="height:180px;margin-top:10px"><svg id="liftChart" aria-label="Vývoj síly"></svg></div><div class="grid2" id="liftStats" style="margin-top:8px"></div><div id="wHist" style="margin-top:10px"></div></div>
+  <div class="card"><h3>Mezicíle</h3><div id="miles" class="chips"></div></div>
+  <div class="card">
+    <h3>Míry</h3>
+    <p class="mut">Měř 1× za 2 týdny, ráno, krejčovským metrem. Pas měř v úrovni pupku.</p>
+    <form class="grid2" id="mForm">
+      <label>Pas (cm)<input id="mPas" type="number" step="0.5" inputmode="decimal"></label>
+      <label>Hrudník (cm)<input id="mHr" type="number" step="0.5" inputmode="decimal"></label>
+      <label>Boky (cm)<input id="mBo" type="number" step="0.5" inputmode="decimal"></label>
+      <label>Krk (cm)<input id="mNk" type="number" step="0.5" inputmode="decimal"></label>
+      <button class="btn" style="align-self:end">Uložit míry</button>
+    </form>
+    <div id="measList" style="margin-top:10px"></div>
+  </div>
+  <div class="card"><h3>Tělesný tuk</h3><div id="bf"></div></div>
+  <div class="card"><h3>Rozbor posledních 7 dní</h3><div id="rrOut"></div></div>
+  <div class="card ai-only"><h3>Rozbor týdne od trenéra</h3><p class="mut small">AI projde tvůj týden (jídlo, trénink, váhu, spánek) a navrhne konkrétní úpravy.</p><button class="btn" id="revGo">Udělat rozbor</button><div id="revOut" class="aiout" style="white-space:pre-wrap"></div></div>
+  <div class="card"><h3>Výzva s přáteli</h3><div id="board"></div></div>
+  <div class="card">
+    <h3>Statistiky pohybu</h3>
+    <div class="grid2" id="moveStats"></div>
+    <p class="mut small" style="margin-top:10px">Kilometry za posledních 8 týdnů</p>
+    <div class="kfig"><svg id="kmChart" aria-label="Kilometry po týdnech"></svg></div>
+  </div>
+  <div class="card">
+    <h3>Týdenní shrnutí</h3>
+    <div id="weekSum"></div>
+    <label style="margin-top:10px">Co příští týden udělám jinak<textarea id="note"></textarea></label>
+  </div>
+  <div class="card"><h3>Spánek a hlad</h3><div id="sleepIns" class="mut"></div></div>
+  <div class="card"><h3>Výzvy</h3><div id="chal"></div></div>
+  <div class="card"><h3>Odznaky</h3><div class="badges" id="badges"></div></div>
+  <div class="card">
+    <h3>Fotky pokroku</h3>
+    <p class="mut">Fotky zůstávají jen v tomto zařízení a prohlížeči — nikam se neodesílají. Foť se 1× měsíčně, stejné světlo a místo.</p>
+    <label>Přidat fotku<input type="file" id="photoIn" accept="image/*" style="padding:8px"></label>
+    <div id="cmpBox"></div><div class="photos" id="photos" style="margin-top:10px"></div>
+  </div>
+</section>
+
+<!-- VÍC -->
+<section id="vic" hidden>
+  <div class="card">
+    <h2>Profil</h2>
+    <div class="grid2">
+      <label>Věk<input id="pAge" type="number" min="15" max="99"></label>
+      <label>Výška (cm)<input id="pH" type="number" min="120" max="230"></label>
+      <label>Startovní váha<input id="pStart" type="number" step="0.1"></label>
+      <label>Cílová váha<input id="pGoal" type="number" step="0.1"></label>
+      <label style="grid-column:1/-1">Práce a běžný den<select id="pAct"><option value="1.3">Sedavá práce</option><option value="1.45">Práce převážně na nohou</option><option value="1.6">Fyzicky náročná práce</option></select></label>
+    </div>
+    <p class="mut" id="kcalExplain"></p>
+    <div class="card" style="margin:10px 0;box-shadow:none"><b>Chytré kalorie</b><p class="mut small" id="smartTxt"></p><button class="btn ghost sm" id="smartBtn"></button></div>
+    <div class="row"><button class="btn ghost sm" id="adjMinus">Uber 100 kcal</button><button class="btn ghost sm" id="adjPlus">Přidej 100 kcal</button><button class="btn ghost sm" id="adjReset">Zrušit úpravu</button></div>
+  </div>
+  <div class="card">
+    <h3>Tempo a fáze</h3>
+    <div class="seg" id="modeSeg"><button data-m="rychle">Rychle (−750 kcal)</button><button data-m="pohoda">Pohodově (−500 kcal)</button></div>
+    <div class="seg" id="phSeg"><button data-p="auto">Fáze automaticky</button><button data-p="hubnuti">Hubnutí</button><button data-p="rysovani">Rýsování</button></div>
+    <p class="mut">Automaticky se po dosažení cílové váhy přepne na rýsování.</p>
+    <h3 style="margin-top:12px;font-size:19px">Doplňky, které beru</h3>
+    <div class="chips" id="supSet"></div>
+  </div>
+  <div class="card">
+    <h3>Hlasový trenér</h3>
+    <p class="mut small">Při časovači, mobilitě a tréninku krok za krokem hlásí cviky, pauzy a konec série.</p>
+    <button class="btn ghost sm" id="voiceBtn"></button> <button class="btn ghost sm" id="voiceTest">Vyzkoušet hlas</button>
+  </div>
+  <div class="card" id="deskCard" hidden><h3>Aplikace v počítači</h3><p class="mut small">Nainstaluj si Lehčí na kole jako samostatnou aplikaci s vlastním oknem a ikonou.</p><button class="btn" id="deskBtn">Nainstalovat</button></div>
+  <div class="card">
+    <h3>Vzhled</h3>
+    <div class="seg" id="themeSeg"><button data-th="auto">Podle mobilu</button><button data-th="light">Světlý</button><button data-th="dark">Tmavý</button></div>
+  </div>
+  <div class="card">
+    <h3>Sdílet pokrok</h3>
+    <p class="mut">Krátké shrnutí, které můžeš poslat kamarádovi nebo přítelkyni.</p>
+    <pre id="shareTxt" style="white-space:pre-wrap;background:var(--soft);padding:12px;border-radius:10px;font:15px/1.5 Barlow"></pre>
+    <button class="btn" id="shareCopy">Kopírovat text</button>
+  </div>
+  <div class="card">
+    <h3>Export a záloha</h3>
+    <div class="row" style="margin-bottom:8px"><button class="btn" id="repBtn">Měsíční report (obrázek)</button></div><div id="repOut"></div>
+    <div class="row"><button class="btn" id="expCsv">Stáhnout data (CSV pro Excel)</button><button class="btn ghost" id="expJson">Stáhnout zálohu</button><button class="btn ghost" id="copyJson">Kopírovat zálohu</button></div>
+    <label style="margin-top:10px">Obnovit ze zálohy (soubor .json)<input type="file" id="impJson" accept=".json,application/json" style="padding:8px"></label>
+    <p class="mut" id="expMsg"></p>
+  </div>
+  <div class="card"><h3>Účet a synchronizace</h3><div id="acct"></div></div>
+  <div class="card"><h3>Připomínky do kalendáře</h3><div id="ics"></div></div>
+  <div class="card"><h3>Automatické zálohy</h3><p class="mut small">Jednou týdně se kopie všech dat uloží v tomto zařízení. Drží se posledních 8 záloh.</p><div id="bk"></div></div>
+  <div class="card">
+    <h3>Na plochu mobilu</h3>
+    <button class="btn" id="instBtn" hidden style="margin-bottom:8px">Nainstalovat aplikaci</button>
+    <ul class="tips">
+      <li><b>iPhone (Safari):</b> otevři odkaz na aplikaci, ťukni na Sdílet a zvol „Přidat na plochu“.</li>
+      <li><b>Android (Chrome):</b> otevři odkaz, menu se třemi tečkami a „Přidat na plochu“.</li>
+      <li>Ikona otevře aplikaci jedním ťuknutím, funguje i bez internetu. Data se synchronizují, jakmile jsi zase online.</li>
+    </ul>
+    <p class="mut" id="saveTxt"></p>
+  </div>
+</section>
+</main>
+
+<nav role="tablist"><div class="nv"><span class="pill" id="pill"></span><button role="tab" data-t="dnes" aria-selected="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h4l3-8 4 16 3-8h4"/></svg>Dnes</button><button role="tab" data-t="jidlo" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3v8a2 2 0 0 0 2 2v8M11 3v8M3 3v8a2 2 0 0 0 2 2M17 21V3c2 0 4 2 4 6s-2 5-4 5"/></svg>Jídlo</button><button role="tab" data-t="trenink" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.5 6.5v11M17.5 6.5v11M3 9v6M21 9v6M6.5 12h11"/></svg>Trénink</button><button role="tab" data-t="pokrok" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Pokrok</button><button role="tab" data-t="vic" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/></svg>Víc</button></div></nav>
+<div class="overlay" id="timer" hidden>
+  <div id="tPhase" style="font-size:20px;color:#c9ced4"></div>
+  <h2 id="tName" style="font-size:40px;margin:0"></h2>
+  <svg id="tAnim" viewBox="0 0 200 200" style="width:min(40vw,170px);height:auto;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.08);border-radius:18px" aria-hidden="true"></svg>
+  <div class="tring"><svg viewBox="0 0 200 200"><circle cx="100" cy="100" r="88" stroke="rgba(255,255,255,.1)" stroke-width="10" fill="none"/><circle id="tArc" cx="100" cy="100" r="88" stroke="var(--lime)" stroke-width="10" fill="none" stroke-linecap="round" transform="rotate(-90 100 100)" stroke-dasharray="553" stroke-dashoffset="0" style="transition:stroke-dashoffset 1s linear;filter:drop-shadow(0 0 8px rgba(198,244,50,.5))"/></svg><div class="clock" id="tClock">0</div></div>
+  <div id="tNext" class="sub"></div>
+  <div class="row" style="justify-content:center"><button class="btn ghost" id="tPause">Pauza</button><button class="btn ghost" id="tSkip">Další</button><button class="btn" id="tStop">Konec</button></div>
+</div>
+<button class="fab" id="fab" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.8 4.2L18 9l-4.2 1.8L12 15l-1.8-4.2L6 9l4.2-1.8zM19 15l.9 2.1L22 18l-2.1.9L19 21l-.9-2.1L16 18l2.1-.9z"/></svg><span id="fabL">Trenér</span></button>
+<div class="sheet" id="coach" hidden><div class="sheetin" role="dialog" aria-label="AI trenér">
+  <div class="shh"><div><b style="font:700 22px var(--head)">AI trenér</b><div class="hint">zná tvoje data z aplikace</div></div><div class="row"><button class="btn ghost sm" id="chNew">Nový</button><button class="btn ghost sm" id="chClose">Zavřít</button></div></div>
+  <div class="msgs" id="msgs"></div>
+  <div class="qchips" id="qchips"></div>
+  <div class="cin"><textarea id="chIn" placeholder="Zeptej se trenéra…" aria-label="Zpráva"></textarea><button class="mic" id="chMic" hidden aria-label="Diktovat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button><button class="btn" id="chSend" style="min-height:46px">Poslat</button></div>
+</div></div>
+<div class="sheet" id="radce" hidden><div class="sheetin" role="dialog" aria-label="Rádce">
+  <div class="shh"><div><b style="font:700 22px var(--head)">Rádce</b><div class="hint">články o hubnutí, jídle a tréninku</div></div><button class="btn ghost sm" id="rdClose">Zavřít</button></div>
+  <div class="msgs" id="rdBody" style="display:block"></div></div></div>
+<div class="overlay scan" id="scan" hidden><h2 style="margin:0">Čárový kód</h2><p class="sub" id="scanMsg"></p><video id="scanVid" playsinline muted></video>
+  <div class="row" style="justify-content:center;width:100%;max-width:420px"><input id="scanCode" inputmode="numeric" placeholder="číslo pod kódem" style="flex:1;background:rgba(255,255,255,.06);color:#fff"><button class="btn" id="scanGo">Hledat</button></div>
+  <button class="btn ghost" id="scanX">Zavřít</button></div>
+<div class="login" id="login" hidden><div class="onbin">
+  <svg class="logo" viewBox="0 0 32 32" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" style="width:64px;height:64px"><circle cx="8" cy="21" r="5"/><circle cx="24" cy="21" r="5"/><path d="M8 21l5-9h7l4 9M13 12l3 9h-8M18 8h3"/></svg>
+  <h2 style="font-size:38px;margin:0">Lehčí na kole</h2><p style="color:#aeb6c2;margin:0">Přihlas se a tvoje data budou v bezpečí na všech zařízeních.</p>
+  <button class="btn" id="lgGoogle" style="min-height:52px">Přihlásit přes Google</button>
+  <form id="lgForm" style="display:grid;gap:10px"><input id="lgMail" type="email" autocomplete="email" placeholder="e-mail"><input id="lgPass" type="password" autocomplete="current-password" placeholder="heslo (min. 6 znaků)">
+   <div class="row"><button class="btn ghost" id="lgIn" style="flex:1">Přihlásit</button><button class="btn ghost" type="button" id="lgUp" style="flex:1">Registrovat</button></div>
+   <button class="btn ghost sm" type="button" id="lgReset">Zapomenuté heslo</button></form>
+  <p id="lgMsg" style="color:#ffb74a;margin:0"></p>
+  <button class="btn ghost sm" id="lgLocal">Pokračovat bez účtu (data jen v tomto zařízení)</button></div></div>
+<div class="wk" id="wk" hidden><div class="wkin" id="wkin"></div></div>
+<div class="onb" id="onb" hidden><div class="onbin" id="onbin"></div></div>
+<canvas id="confetti" hidden></canvas><div class="celepop" id="celepop"></div>
+<div class="toast" id="toast" hidden><span id="toastTxt"></span><button id="toastBtn">Zpět</button></div>
+
+<script src="js/firebase-config.js"></script>
+<script src="js/bridge.js"></script>
+<script type="module" src="js/firebase.js"></script>
+<script src="js/data.js"></script>
+<script src="js/ex.js"></script>
+<script src="js/ex2.js"></script>
+<script src="js/ex3.js"></script>
+<script src="js/foods.js"></script>
+<script src="js/app.js"></script>
+<script src="js/web.js"></script>
+<script src="js/start.js"></script>
+</body>
+</html>
