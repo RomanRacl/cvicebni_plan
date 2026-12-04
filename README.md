@@ -20,6 +20,15 @@ Aplikace je **statická** (HTML, CSS, JavaScript bez buildu). Nasazení na Verce
 - **Filtry**: cviky podle partie a vybavení s hledáním, jízdy podle aktivity se součty, katalog jídel (chod, styl, čas přípravy, kalorie) s možností dát jídlo na konkrétní den.
 - **Ukázková data**: 8 týdnů realistických zápisů na vyzkoušení; skutečná data zůstanou nedotčená.
 - Stav rozhraní (záložka, filtry, rozsah grafu) se pamatuje v localStorage.
+- **Záznam jízdy přes GPS** s mapou (OpenStreetMap), rychlostí, stoupáním a výškovým profilem; během záznamu drží displej zapnutý. Detail každé jízdy s mapou a exportem do GPX.
+- **Import aktivit** ze souborů GPX, TCX a FIT (hodinky, cyklopočítače) a z exportu Stravy (activities.csv); hlídá duplicity.
+- **Oblíbené trasy** s povrchem, poznámkou a odhadem času. **Náročnost tréninku (RPE)**, výpočet zátěže a návrh lehčího týdne.
+- **Přesun tréninků tažením**, hlasový odpočet pauzy a návrh váhy na další sérii.
+- **Jídlo:** odhad talíře z fotky, nákup rozdělený podle oddělení se sdílením, vlastní recepty v jídelníčku, plán týdne se zamykáním a vařením dopředu, akce z letáků.
+- **Statistiky:** měsíční a roční přehled jako příběh (s obrázkem ke sdílení), srovnání fotek (posuvník / vedle sebe / prolnutí), předpověď cíle s rozptylem, odznaky s 5 úrovněmi a sezónní výzvy, report do PDF.
+- **Import kroků, spánku a tepu** z exportu Google Takeout, Samsung Health a dalších (CSV/JSON).
+- **Vzhled a přístupnost:** barva zvýraznění, hustota, velikost písma, vysoký kontrast, omezení animací, úprava a skrývání karet, vibrace, zvuky oslav, plynulé přechody, animovaná čísla, přibližování grafu váhy.
+- **Připomínky** (vážení, trénink, pití, zápis jídla), **slučování dat** mezi zařízeními a indikátor synchronizace.
 
 ## Struktura
 
@@ -39,6 +48,12 @@ js/start.js             navigace a spuštění
 css/fx.css, js/fx.js    pozadí a animace
 css/premium.css         prémiový vzhled, světlý/tmavý režim, rozvržení pro počítač
 js/premium.js           paleta příkazů, zkratky, toasty, modály, filtry, grafy, ukázková data
+css/plus.css, js/plus.js  nastavení vzhledu, přechody, rozložení, připomínky, synchronizace
+js/track.js             GPS, mapy, import GPX/TCX/FIT/Strava, trasy, zátěž (RPE)
+js/food2.js             talíř z fotky, nákup po odděleních, recepty, plán týdne, akce
+js/stats.js             přehled měsíce/roku, fotky, předpověď, odznaky, PDF, import zdraví
+tests/smoke.py          automatický test (spouští ho GitHub Actions)
+.github/workflows/ci.yml  testy při každém pushi + volitelné nasazení na Firebase
 firestore.rules         bezpečnostní pravidla databáze
 vercel.json, firebase.json  nastavení hostingu
 ```
@@ -106,3 +121,23 @@ Nasadí web i pravidla databáze. Adresa bude `tvuj-projekt.web.app`.
 - **Výzva s přáteli:** kamarád otevře stejnou adresu, přihlásí se a v Pokroku dá *Zapojit se*.
 
 Aplikace nenahrazuje lékaře. Při bolesti, zdravotních potížích nebo užívání léků se poraď s odborníkem.
+
+## Automatické testy a nasazení (GitHub Actions)
+
+Po nahrání na GitHub se při každém pushi spustí test `tests/smoke.py` (záložka **Actions**). Vercel nasazuje sám po každém pushi do větve main.
+
+Chceš-li nasazovat i na Firebase Hosting automaticky:
+1. Ve Firebase konzoli → Nastavení projektu → Účty služeb → **Vygenerovat nový soukromý klíč** (stáhne se JSON).
+2. Na GitHubu v repozitáři → Settings → Secrets and variables → Actions:
+   - záložka **Secrets**: přidej `FIREBASE_SERVICE_ACCOUNT` a vlož celý obsah JSON souboru,
+   - záložka **Variables**: přidej `FIREBASE_PROJECT_ID` s ID projektu.
+3. Další push do main aplikaci nasadí i na Firebase.
+
+Test můžeš spustit i u sebe: `pip install playwright`, `python -m playwright install chromium`, `python tests/smoke.py`.
+
+## Co webová aplikace neumí (a proč)
+
+- **Napojení na Stravu** potřebuje tajný klíč na serveru, proto aplikace importuje export dat ze Stravy a soubory z hodinek.
+- **Upozornění při úplně zavřené aplikaci** by potřebovala server, který je posílá. Připomínky chodí, když je aplikace otevřená; nainstalovaná aplikace v Chrome umí i občasnou ranní a večerní připomínku.
+- **Google Fit / Health Connect:** Google Fit API se ruší a Health Connect je jen pro nativní aplikace v Androidu, proto import z exportu dat.
+- **GPS se zhasnutým displejem:** prohlížeč polohu nedostává, proto aplikace během záznamu drží displej rozsvícený.

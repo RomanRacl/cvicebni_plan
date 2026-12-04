@@ -24,7 +24,8 @@ function defaults(){return{v:2,age:31,h:185,start:97,goal:85,act:1.45,since:TODA
 let S=defaults();
 let UI={};try{UI=JSON.parse(localStorage.getItem('lehci-ui')||'{}')||{}}catch(e){}
 function saveUI(){try{localStorage.setItem('lehci-ui',JSON.stringify(UI))}catch(e){}}
-const wRF=T=>{const n=+UI.wr||0;if(!n)return T;const f=addDays(-n);const r=T.filter(x=>x.d>=f);return r.length>1?r:T.slice(-2)};
+const wRF=T=>{const n=+UI.wr||0;if(!n)return T;const o=Math.max(0,Math.round(+UI.wo||0)),f=addDays(-n-o),t=addDays(-o);const r=T.filter(x=>x.d>=f&&x.d<=t);return r.length>1?r:T.slice(-2)};
+const DEVID=(()=>{try{let d=localStorage.getItem('lehci-dev');if(!d){d=Math.random().toString(36).slice(2,10);localStorage.setItem('lehci-dev',d)}return d}catch(e){return 'x'}})();
 const GGRP={nohy:['quad','ham','glute','calf'],tlak:['chest','shoulder','tri'],tah:['back','bi'],stred:['core']};
 function gFilt(k){const e=EXG[k],q=(UI.gq||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,''),f=UI.gf||'vse';
   if(q&&!(e.n+' '+e.sv).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').includes(q))return false;
@@ -37,7 +38,7 @@ let ref=null,saveT=null,dayOff=0,pickDay=-1;
 /* ---------- ukládání a „zpět“ ---------- */
 function save(){
   if(window.DEMO){memoReset();return}
-  memoReset();
+  memoReset();S._ts=Date.now();S._dev=DEVID;
   try{localStorage.setItem('lehci',JSON.stringify(S))}catch(e){}
   try{boardPush()}catch(e){}
   if(ref){clearTimeout(saveT);saveT=setTimeout(()=>{(()=>{const sp=splitForDb();archWrite(sp.arch);return ref.set(JSON.parse(JSON.stringify(sp.main)))})().then(()=>{$('saveTxt').textContent='Data se ukládají k tvému účtu, uvidíš je i na jiném zařízení.'}).catch(()=>{})},700)}
@@ -84,7 +85,8 @@ const isTrain=d=>planFor(d).id!=='rest';
 function trainedOn(d){return !!S.done[d]||S.rides.some(r=>r.d===d)}
 
 /* ---------- jídelníček ---------- */
-const price=k=>(S.prices&&S.prices[k]!=null)?S.prices[k]:I[k][4];
+const saleOf=k=>{const s=S.sale&&S.sale[k];return s&&s.u>=TODAY?s:null};
+const price=k=>{const s=saleOf(k);if(s)return s.p;return(S.prices&&S.prices[k]!=null)?S.prices[k]:I[k][4]};
 function line(k,q){const x=I[k],g=x[5]?q*x[5]:q;return{k,q,g,kc:x[1]*g/100,p:x[2]*g/100,fib:x[3]*g/100,c:x[5]?q*price(k):price(k)*g/1000}}
 function activeSlots(){return S.nm==3?[0,2,4]:S.nm==4?[0,2,3,4]:[0,1,2,3,4]}
 function exSet(){const s=new Set();for(const g in S.ex)if(S.ex[g])(EXCL[g]||[]).forEach(k=>s.add(k));return s}
@@ -92,9 +94,9 @@ function cands(si,d,st){
   const X=exSet(),sea=S.season==='zima'?'L':'Z';const pool=POOL[si];
   const okEx=m=>!Object.keys(m[1]).some(k=>X.has(k))&&!S.ban[m[0]];
   const tries=[m=>okEx(m)&&!m[2].includes(sea)&&(st==='vse'||m[2].includes(st)),m=>okEx(m)&&(st==='vse'||m[2].includes(st)),m=>okEx(m),m=>!S.ban[m[0]],()=>true];
-  for(const t of tries){const c=pool.filter(t);if(c.length){const out=[];c.forEach(m=>{out.push(m);if(S.fav[m[0]])out.push(m)});return out}}
+  for(const t of tries){const c=pool.filter(t);if(c.length){const out=[];c.forEach(m=>{out.push(m);if(S.fav[m[0]])out.push(m);if(S.sale&&Object.keys(m[1]).some(k=>saleOf(k)))out.push(m)});return out}}
   return pool}
-function rawPick(d,si){const lk=S.lock&&S.lock[d+'|'+si];if(lk){const lm=POOL[si].find(x=>x[0]===lk);if(lm)return lm}const am=aiMeal(d,si);if(am)return am;
+function rawPick(d,si){const lk=S.lock&&S.lock[d+'|'+si];if(lk){const lm=POOL[si].find(x=>x[0]===lk)||POOL.flat().find(x=>x[0]===lk);if(lm)return lm}const am=aiMeal(d,si);if(am)return am;
   let st=S.style||'vse';if(si===3&&isTrain(d)&&st!=='v'&&st!=='q')st='b';
   const C=cands(si,d,st);const sw=(S.sw&&S.sw[d+'|'+si])||0;
   let i=(dayNum(d)+si*3+sw)%C.length;
@@ -560,7 +562,7 @@ function wkDone(){return Object.values(WK.log).reduce((a,x)=>a+x.length,0)}
 function wkHead(){return`<div class="wkh"><span>${esc(WK.label)} · cvik ${Math.min(WK.i+1,WK.list.length)}/${WK.list.length}</span><button class="btn ghost sm" id="wkEnd">Ukončit</button></div><div class="wkbar"><i style="width:${wkDone()/wkTotal()*100}%"></i></div>`}
 function wkRender(){clearInterval(wkT);const box=$('wkin');
   if(WK.ph==='ex'){const e=WK.list[WK.i],done=WK.log[e.n]||[],last=e.last;
-    const kg0=done.length?done[done.length-1][0]:e.sug!=null?e.sug:last?last.kg:'',r0=done.length?done[done.length-1][1]:e.hi;
+    const kg0=WK.nk!=null&&e.kg?WK.nk:done.length?done[done.length-1][0]:e.sug!=null?e.sug:last?last.kg:'',r0=done.length?done[done.length-1][1]:e.hi;
     box.innerHTML=wkHead()+`<div class="wkfig"><svg id="wkAnim" viewBox="0 0 200 200"></svg></div>
      <div><h2>${e.n}</h2><p class="mut" style="margin:2px 0">${e.sub||''}</p></div>
      <div class="row" style="justify-content:space-between"><span class="tag" style="color:#fff">cíl ${e.sets}× ${e.lo}${e.hi!==e.lo?'–'+e.hi:''}${e.u==='s'?' s':''}</span>${last?`<span class="hint">minule ${f1(last.kg)} kg × ${last.r}</span>`:''}</div>${e.sug!=null&&e.kg?`<p class="hint" style="margin:0;color:var(--cyan)">doporučeno ${f1(e.sug)} kg (podle posledního výkonu)</p>`:''}
@@ -576,7 +578,7 @@ function wkRender(){clearInterval(wkT);const box=$('wkin');
     setAnim($('wkAnim'),e.key,{labels:true,th:-.6,drag:true});
     const plU=()=>{if($('wkPl'))$('wkPl').textContent=plates(parseFloat($('wkKg')&&$('wkKg').value))};plU();if($('wkKg'))$('wkKg').oninput=plU;
     box.querySelectorAll('[data-st]').forEach(b=>b.onclick=()=>{const i=$(b.dataset.st==='kg'?'wkKg':'wkR');i.value=Math.max(0,(parseFloat(i.value)||0)+(+b.dataset.d));plU()});
-    $('wkSet').onclick=()=>{const kg=e.kg?parseFloat($('wkKg').value)||0:0,r=parseInt($('wkR').value)||0;if(r<=0)return;(WK.log[e.n]=WK.log[e.n]||[]).push([kg,r]);beep(880,.12);
+    $('wkSet').onclick=()=>{const kg=e.kg?parseFloat($('wkKg').value)||0:0,r=parseInt($('wkR').value)||0;if(r<=0)return;WK.nk=null;if(e.kg&&kg>0){if(r>=e.hi+2)WK.nk=kg+2.5;else if(r<e.lo)WK.nk=Math.max(0,kg-2.5)}WK.lastR=r;(WK.log[e.n]=WK.log[e.n]||[]).push([kg,r]);beep(880,.12);
       if(WK.log[e.n].length<e.sets){WK.ph='rest';WK.rest=e.kg?90:45}else{WK.i++;WK.set=0;if(WK.i>=WK.list.length)return wkFinish();WK.ph='rest';WK.rest=e.kg?120:60}WK.rest0=WK.rest;say(`Pauza ${WK.rest} sekund.`);wkRender()};
     $('wkAlt').onclick=()=>{const A=ALT[e.key]||[];$('wkAltBox').innerHTML=A.length?`<p class="mut small" style="margin:6px 0">Vyber náhradu. Při ostré bolesti přestaň a poraď se s fyzioterapeutem.</p><div class="chips">${A.map(k=>`<button class="btn ghost sm" data-alt="${k}">${EXG[k].n}</button>`).join('')}</div>`:'<p class="mut small">Pro tenhle cvik náhradu nemám, raději ho přeskoč.</p>';
       $('wkAltBox').onclick=ev=>{const b=ev.target.closest('[data-alt]');if(!b)return;const it=itemFor(b.dataset.alt,e.sets,`${e.lo}–${e.hi}${e.u==='s'?' s':''}`);it.kg=it.kg&&(S.gym||!WK.type.startsWith('home'));const h=S.lift[it.n]||[];it.last=h[h.length-1];it.sug=it.kg?sugKg(it.n,it.lo,it.hi,false):null;WK.list[WK.i]=it;wkRender()}};
@@ -585,9 +587,9 @@ function wkRender(){clearInterval(wkT);const box=$('wkin');
   else if(WK.ph==='rest'){const e=WK.list[WK.i],n=(WK.log[e.n]||[]).length;
     box.innerHTML=wkHead()+`<div style="flex:1;display:grid;place-items:center;gap:12px;text-align:center"><div><span class="hint">ODPOČINEK</span><h2>Dýchej, pij</h2></div>
      <div class="tring" style="width:min(64vw,240px)"><svg viewBox="0 0 200 200"><circle cx="100" cy="100" r="88" stroke="rgba(255,255,255,.1)" stroke-width="10" fill="none"/><circle id="wkArc" cx="100" cy="100" r="88" stroke="var(--cyan)" stroke-width="10" fill="none" stroke-linecap="round" transform="rotate(-90 100 100)" stroke-dasharray="553" stroke-dashoffset="0" style="transition:stroke-dashoffset 1s linear;filter:drop-shadow(0 0 8px rgba(60,200,255,.5))"/></svg><div class="clock" id="wkClock" style="color:var(--cyan)">${fmt(WK.rest)}</div></div>
-     <p class="mut">Další: ${e.n} · série ${n+1}/${e.sets}</p><div class="row" style="justify-content:center"><button class="btn ghost" id="wkPlus">+15 s</button><button class="btn" id="wkGo">Jdu na to</button></div></div>`;
+     <p class="mut">Další: ${e.n} · série ${n+1}/${e.sets}</p>${WK.nk!=null?`<p class="hint" style="color:var(--lime);margin:0">${WK.lastR}× bylo ${WK.lastR>=e.hi?'lehké':'těžké'} → další série ${f1(WK.nk)} kg</p>`:''}<div class="row" style="justify-content:center"><button class="btn ghost" id="wkPlus">+15 s</button><button class="btn" id="wkGo">Jdu na to</button></div></div>`;
     $('wkPlus').onclick=()=>{WK.rest+=15;WK.rest0+=15};$('wkGo').onclick=()=>{WK.ph='ex';wkRender()};
-    wkT=setInterval(()=>{WK.rest--;if(WK.rest<=3&&WK.rest>0)beep(660);if(WK.rest<=0){beep(990,.35);say(`Konec pauzy. ${e.n}, série ${n+1}.`);try{navigator.vibrate&&navigator.vibrate(200)}catch(e){}WK.ph='ex';return wkRender()}
+    wkT=setInterval(()=>{WK.rest--;if(WK.rest<=3&&WK.rest>0){beep(660);try{if(S.voice&&window.speechSynthesis){const u=new SpeechSynthesisUtterance(['','jedna','dva','tři'][WK.rest]);u.lang='cs-CZ';u.rate=1.1;speechSynthesis.speak(u)}}catch(_){}}if(WK.rest===10){try{if(S.voice&&window.speechSynthesis){const u=new SpeechSynthesisUtterance('Deset sekund');u.lang='cs-CZ';speechSynthesis.speak(u)}}catch(_){}}if(WK.rest<=0){beep(990,.35);say(`Konec pauzy. ${e.n}, série ${n+1}.`);try{navigator.vibrate&&navigator.vibrate(200)}catch(e){}WK.ph='ex';return wkRender()}
       $('wkClock').textContent=fmt(WK.rest);$('wkArc').setAttribute('stroke-dashoffset',(553*(1-WK.rest/WK.rest0)).toFixed(1))},1000)}
   $('wkEnd').onclick=()=>{wkDone()?wkFinish():wkClose()}}
 function e1(kg,r){return kg*(1+r/30)}
@@ -816,7 +818,7 @@ function prep(){const days=[0,1,2,3].map(i=>dayMenu(addDays(i))),agg={};const lu
   $('prep').innerHTML=`<ol class="tips" style="padding-left:20px">${st.map(s=>`<li><b>${s[0]}:</b> ${s[1]}</li>`).join('')}</ol><p class="mut small">Obědy: ${lunches.map((m,i)=>`${i?DNAME(addDays(i)):'dnes'} ${esc(m.n)}`).join(' · ')}. Celkem asi 60–75 min.</p>`}
 
 /* ================= trénink: kotouče, deload, mobilita ================= */
-const isDeload=()=>S.gym?gymBlock()===4:week()%7===0;
+const isDeload=()=>(S.dlU&&S.dlU>=TODAY)||(S.gym?gymBlock()===4:week()%7===0);
 function plates(kg,bar){bar=bar||20;let r=(kg-bar)/2;if(!(kg>0))return'';if(r<0)return`lehčí než osa (${bar} kg)`;const P=[25,20,15,10,5,2.5,1.25],o=[];for(const p of P)while(r>=p-1e-9){o.push(p);r-=p}
   return o.length?o.map(p=>p.toLocaleString('cs-CZ')).join(' + ')+' kg na každou stranu'+(r>.01?` (+${f1(r*2)} kg nejde přesně)`:''):`jen osa (${bar} kg)`}
 const isBar=n=>!!(EXG[GKEY[n]]&&EXG[GKEY[n]].pr&&EXG[GKEY[n]].pr.bar);

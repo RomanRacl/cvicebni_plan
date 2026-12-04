@@ -23,5 +23,6 @@ const ro2=new ResizeObserver(()=>{if(!$('pokrok').hidden)progress()});ro2.observ
   ARCH_COL=db.collection('data/users/'+id);
   const snap=await ref.get();const v=snap&&(typeof snap.data==='function'?snap.data():snap);
   let ad=[];try{ad=(await ARCH_COL.get()).docs}catch(e){}
-  if(v&&Array.isArray(v.log)&&v.log.length){S=Object.assign(defaults(),v);archMerge(ad);if(!S.thm2){S.theme='dark';S.thm2=1;save()}try{localStorage.setItem('lehci',JSON.stringify(S))}catch(e){}all()}else save();
-  $('saveTxt').textContent='Data se ukládají k tvému účtu, uvidíš je i na jiném zařízení.'}catch(e){}})();
+  if(v&&Array.isArray(v.log)&&v.log.length){S=Object.assign(defaults(),window.mergeState?mergeState(S,v):v);archMerge(ad);if(!S.thm2){S.theme='dark';S.thm2=1;save()}try{localStorage.setItem('lehci',JSON.stringify(S))}catch(e){}all()}else save();
+  $('saveTxt').textContent='Data se ukládají k tvému účtu, uvidíš je i na jiném zařízení.';window.__cloud=true;
+  try{ref.onSnapshot&&ref.onSnapshot(s=>{const r=s&&(typeof s.data==='function'?s.data():s);if(window.onRemote)onRemote(r)},()=>{})}catch(e){}}catch(e){}})();

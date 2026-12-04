@@ -57,7 +57,7 @@ try{const o=boardPush;boardPush=function(){if(window.DEMO)return;return o.apply(
 const nav=document.querySelector('nav');
 function goTab(t){const b=document.querySelector(`nav button[data-t="${t}"]`);if(b&&b.getAttribute('aria-selected')!=='true')b.click()}
 window.goTab=goTab;
-function enter(){if(RM)return;const s=$$('main section').find(x=>!x.hidden);if(!s)return;
+function enter(){if(RM||document.documentElement.classList.contains('vt-on'))return;const s=$$('main section').find(x=>!x.hidden);if(!s)return;
   $$(':scope > .card, :scope > .grid2 > .card, :scope > div > .card',s).slice(0,8).forEach((c,i)=>c.animate([{opacity:0,transform:'translateY(14px)'},{opacity:1,transform:'none'}],{duration:420,delay:i*40,easing:'cubic-bezier(.2,.8,.2,1)',fill:'backwards'}))}
 nav&&nav.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;UI.tab=b.dataset.t;saveUI();requestAnimationFrame(()=>{enter();decorate();movePill()})});
 const isSide=()=>innerWidth>=1024;
@@ -149,7 +149,7 @@ function bindCharts(){['wChart','kmChart','liftChart','kcChart'].forEach(id=>{co
 function decorate(){
   const w=document.getElementById('wChart');
   if(w&&!document.getElementById('wRange')){const seg=el(`<div class="seg seg-sm" id="wRange" role="group" aria-label="Rozsah grafu">${[['30','1 M'],['90','3 M'],['180','6 M'],['0','Vše']].map(([v,t])=>`<button data-wr="${v}">${t}</button>`).join('')}</div>`);
-    w.closest('.wfig').before(seg);seg.onclick=e=>{const b=e.target.closest('button');if(!b)return;UI.wr=+b.dataset.wr;saveUI();progress();decorate()}}
+    w.closest('.wfig').before(seg);seg.onclick=e=>{const b=e.target.closest('button');if(!b)return;UI.wr=+b.dataset.wr;UI.wo=0;saveUI();progress();decorate()}}
   $$('#wRange button').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.wr===(+UI.wr||0))));
   const wc=w&&w.closest('.card');
   if(wc&&!document.getElementById('kcCard')){wc.after(el(`<div class="card" id="kcCard"><div class="cardh"><h2>Kalorie za 14 dní</h2><span class="mut small" id="kcAvg"></span></div><div class="wfig"><svg id="kcChart" aria-label="Příjem kalorií proti cíli"></svg></div><p class="mut small">Sloupce = snědeno (zelená v cíli, oranžová nad), čárkovaně = denní cíl. Najeď nebo ťukni na sloupec.</p></div>`))}
