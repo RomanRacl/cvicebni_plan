@@ -30,6 +30,9 @@ Aplikace je **statická** (HTML, CSS, JavaScript bez buildu). Nasazení na Verce
 - **Vzhled a přístupnost:** barva zvýraznění, hustota, velikost písma, vysoký kontrast, omezení animací, úprava a skrývání karet, vibrace, zvuky oslav, plynulé přechody, animovaná čísla, přibližování grafu váhy.
 - **Připomínky** (vážení, trénink, pití, zápis jídla), **slučování dat** mezi zařízeními a indikátor synchronizace.
 
+- **Úvodní obrazovka přes celý displej** s videem, které střídá kolo, posilovnu, běh, kardio stroje, brusle a rotoped (bezplatná videa z Mixkit). Vypíná se ve Víc → Vzhled; videa změníš v `js/hero.js` (seznam CLIPS).
+- **Tisk týdenního jídelníčku a tréninkového plánu** (série, opakování, zátěž, pauzy).
+
 ## Struktura
 
 ```
@@ -51,6 +54,8 @@ js/premium.js           paleta příkazů, zkratky, toasty, modály, filtry, gra
 css/plus.css, js/plus.js  nastavení vzhledu, přechody, rozložení, připomínky, synchronizace
 js/track.js             GPS, mapy, import GPX/TCX/FIT/Strava, trasy, zátěž (RPE)
 js/food2.js             talíř z fotky, nákup po odděleních, recepty, plán týdne, akce
+js/plan.js              detailní plán tréninku a tisk
+js/hero.js              úvodní obrazovka s videem
 js/stats.js             přehled měsíce/roku, fotky, předpověď, odznaky, PDF, import zdraví
 tests/smoke.py          automatický test (spouští ho GitHub Actions)
 .github/workflows/ci.yml  testy při každém pushi + volitelné nasazení na Firebase
