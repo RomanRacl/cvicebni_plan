@@ -31,6 +31,7 @@ with sync_playwright() as p:
         pg.click('nav button[data-t=trenink]');pg.wait_for_timeout(800)
         pg.set_input_files('#impIn',files=[{'name':'a.gpx','mimeType':'application/gpx+xml','buffer':GPX.encode()}]);pg.wait_for_timeout(600)
         check('import GPX',pg.locator('.imp .ex').count()==1);pg.keyboard.press('Escape');pg.wait_for_timeout(300)
+        check('plán tréninku do detailu',pg.locator('#wpCard .wp-r').count()>1)
         check(f'{vw[0]}px bez chyb JavaScriptu',not errs)
         if errs:print('\n'.join(errs))
         ctx.close()

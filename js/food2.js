@@ -7,7 +7,7 @@ const {$$,el,card,empty}=window.PX;
 const AISLE=[['Ovoce a zelenina',['brambory','batat','banan','jablko','zel','mrkev','brokolice']],['Pečivo',['chleb','pecivo','tortilla','knacke']],
   ['Maso a ryby',['kure','kruti','stehna','hovezi','mlete','panenka','losos','sunka']],['Mléčné a chlazené',['tvaroh','skyr','recky','jogurt','cottage','kefir','mleko','eidam','mozz','hummus','tofu','vejce','zeli']],
   ['Mražené',['treska','boruvky','zelmr']],['Trvanlivé',['vlocky','musli','ryze','testoviny','bulgur','nudle','kuskus','cocka','fazole','cizrna','passata','tunak','olej','med','kakao','orechy','arasid']],['Doplňky',['protein']]];
-const aisleOf=k=>{const a=AISLE.find(x=>x[1].includes(k));return a?a[0]:'Ostatní'};
+const aisleOf=k=>{const a=AISLE.find(x=>x[1].includes(k));return a?a[0]:'Ostatní'};window.PX.aisleOf=aisleOf;
 let lastShop='';
 try{shop=function(W){const agg={};W.forEach(x=>{const f=twoF(x.d);x.meals.forEach(m=>m.L.forEach(l=>{const a=agg[l.k]||(agg[l.k]={k:l.k,q:0,g:0});a.q+=l.q*f;a.g+=l.g*f}))});
   let tot=0,save0=0;const rows=Object.values(agg).map(a=>{const x=I[a.k],pr=price(a.k);let txt,c;

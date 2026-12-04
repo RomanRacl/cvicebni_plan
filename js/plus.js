@@ -50,7 +50,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('nav button[data-
 
 /* ===== 2: animovaná čísla ===== */
 const NUMSEL='.num, .sumgrid b, .pstat b, .stb b, .rsum b';const prevN=new Map();
-const parseN=t=>{const m=String(t).match(/^([^\d−-]*?)([−-]?\d[\d\s ]*(?:,\d+)?)(.*)$/s);if(!m)return null;const raw=m[2].replace(/[\s ]/g,'').replace('−','-');const dec=(raw.split(',')[1]||'').length;return{pre:m[1],v:parseFloat(raw.replace(',','.')),dec,suf:m[3]}};
+const parseN=t=>{const m=String(t).match(/^([^\d−-]*?)([−-]?\d{1,3}(?:[\s\u00a0]\d{3})*(?:,\d+)?)(?!\d)(.*)$/s);if(!m)return null;const raw=m[2].replace(/[\s ]/g,'').replace('−','-');const dec=(raw.split(',')[1]||'').length;return{pre:m[1],v:parseFloat(raw.replace(',','.')),dec,suf:m[3]}};
 const fmtN=(v,dec)=>v.toLocaleString('cs-CZ',{minimumFractionDigits:dec,maximumFractionDigits:dec});
 let numT=null;
 function scanNums(){if(document.hidden)return;$$('main section:not([hidden])').forEach(sec=>{const cnt={};sec.querySelectorAll(NUMSEL).forEach(n=>{if(n.children.length)return;const host=n.closest('[id]');const hk=(host?host.id:sec.id);cnt[hk]=(cnt[hk]||0)+1;const key=hk+'#'+cnt[hk];

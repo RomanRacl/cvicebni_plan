@@ -115,7 +115,7 @@ function foodModal(f){modal({title:f[0],body:`<div class="pstat"><div><b>${f[1]}
   actions:[{label:'Zapsat porci',fn:()=>{const d=TODAY;upd(()=>{ensureEat(d).x.push({n:f[0]+' ('+f[4]+')',kc:Math.round(f[1]*f[3]/100),p:Math.round(f[2]*f[3]/10)/10})});notify('Zapsáno: '+f[0])}},{label:'Zavřít',ghost:true}]})}
 
 /* ---------- klávesové zkratky ---------- */
-const KEYS=[['⌘K / Ctrl K','Paleta příkazů a hledání'],['/','Hledat'],['1 – 5','Přepnout záložku'],['N','Rychlý zápis'],['W','Zapsat váhu'],['M','Katalog jídel'],['T','Světlý / tmavý režim'],['G','Návody ke cvikům'],['E','Export CSV'],['?','Tato nápověda'],['Esc','Zavřít okno']];
+const KEYS=[['⌘K / Ctrl K','Paleta příkazů a hledání'],['/','Hledat'],['1 – 5','Přepnout záložku'],['N','Rychlý zápis'],['W','Zapsat váhu'],['M','Katalog jídel'],['T','Světlý / tmavý režim'],['G','Návody ke cvikům'],['E','Export CSV'],['P','Vytisknout jídelníček / trénink'],['?','Tato nápověda'],['Esc','Zavřít okno']];
 function helpModal(){modal({title:'Klávesové zkratky',body:`<div class="kbl">${KEYS.map(([k,t])=>`<div><span>${t}</span><span>${k.split(' / ').map(x=>`<kbd>${x}</kbd>`).join(' ')}</span></div>`).join('')}</div>`})}
 document.addEventListener('keydown',e=>{const tg=e.target,typing=tg&&(tg.isContentEditable||/^(INPUT|TEXTAREA|SELECT)$/.test(tg.tagName));
   if((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==='k'){e.preventDefault();pal?closePalette():openPalette();return}
