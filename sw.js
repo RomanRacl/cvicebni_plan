@@ -1,5 +1,5 @@
 // Service worker: aplikace funguje i bez internetu. Při změně souborů zvyš číslo verze.
-const CACHE='lehci-v5';
+const CACHE='lehci-v6';
 const SHELL=['./','index.html','manifest.webmanifest','css/fx.css','css/premium.css','css/plus.css','js/fx.js','js/premium.js','js/plus.js','js/track.js','js/food2.js','js/stats.js','js/plan.js','js/firebase-config.js','js/bridge.js','js/firebase.js','js/data.js','js/ex.js','js/ex2.js','js/ex3.js','js/foods.js','js/app.js','js/web.js','js/start.js','icons/icon-192.png','icons/icon-512.png'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(SHELL)).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});

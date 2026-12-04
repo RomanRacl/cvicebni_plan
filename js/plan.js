@@ -84,7 +84,11 @@ function menuPrintBtn(){const c=document.getElementById('wkMeal');if(!c||c.query
   r.insertAdjacentHTML('beforeend','<button class="btn sm" id="mpPrint">🖨 Vytisknout jídelníček</button><button class="btn ghost sm" id="mpPrint2">Příští týden</button>');
   c.querySelector('#mpPrint').onclick=()=>printMenu(0);c.querySelector('#mpPrint2').onclick=()=>printMenu(1)}
 
-try{const o=plan;plan=function(){const r=o.apply(this,arguments);try{wpCard()}catch(e){console.warn(e)}return r}}catch(e){}
-try{const o=menu;menu=function(){const r=o.apply(this,arguments);try{menuPrintBtn()}catch(e){console.warn(e)}return r}}catch(e){}
+function printBar(sec,kind){const id='pb-'+sec;if(document.getElementById(id))return;const s=document.getElementById(sec);if(!s)return;
+  const c=el(`<div class="card printbar" id="${id}"><span class="pb-i" aria-hidden="true">🖨</span><div><b>${kind==='m'?'Vytisknout jídelníček':'Vytisknout tréninkový plán'}</b><small class="mut">${kind==='m'?'7 dní s gramážemi, postupy a nákupním seznamem':'cviky, série, opakování, zátěž a pauzy na každý den'}</small></div><div class="row"><button class="btn sm" data-pb="0">Tento týden</button><button class="btn ghost sm" data-pb="1">Příští</button></div></div>`);
+  c.onclick=e=>{const b=e.target.closest('[data-pb]');if(b)(kind==='m'?printMenu:printTrain)(+b.dataset.pb)};s.prepend(c)}
+window.EXTRA_CMDS=[{t:'Vytisknout jídelníček na týden',k:'P',fn:()=>printMenu(0)},{t:'Vytisknout jídelníček na příští týden',fn:()=>printMenu(1)},{t:'Vytisknout tréninkový plán na týden',k:'P',fn:()=>printTrain(0)},{t:'Vytisknout tréninkový plán na příští týden',fn:()=>printTrain(1)}];
+try{const o=plan;plan=function(){const r=o.apply(this,arguments);try{printBar('trenink','t');wpCard()}catch(e){console.warn(e)}return r}}catch(e){}
+try{const o=menu;menu=function(){const r=o.apply(this,arguments);try{printBar('jidlo','m');menuPrintBtn()}catch(e){console.warn(e)}return r}}catch(e){}
 document.addEventListener('keydown',e=>{if(e.key==='p'&&!(e.metaKey||e.ctrlKey||e.altKey)&&!/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)&&!document.querySelector('.pmodal,.cmdk')){const t=(document.querySelector('nav button[aria-selected=true]')||{}).dataset;if(t&&t.t==='jidlo'){e.preventDefault();printMenu(0)}else if(t&&t.t==='trenink'){e.preventDefault();printTrain(0)}}});
 })();

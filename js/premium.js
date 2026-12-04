@@ -87,6 +87,7 @@ function items(){const L=[];const T=[['dnes','Dnes','1'],['jidlo','Jídlo','2'],
    {g:'Akce',ic:'bolt',t:'Export zálohy (JSON)',fn:()=>dl('lehci-na-kole-zaloha.json',JSON.stringify(S))},
    {g:'Akce',ic:'bolt',t:window.DEMO?'Ukončit ukázková data':'Vyzkoušet s ukázkovými daty',fn:window.DEMO?demoExit:demoAsk},
    {g:'Akce',ic:'bolt',t:'Klávesové zkratky',k:'?',fn:helpModal});
+  (window.EXTRA_CMDS||[]).forEach(x=>L.push(Object.assign({g:'Akce',ic:'bolt'},x)));
   if(typeof EXG!=='undefined')Object.keys(EXG).forEach(k=>L.push({g:'Cviky',ic:'dumb',t:EXG[k].n,s:EXG[k].sv,fn:()=>{openGuide(k);setTimeout(()=>{const c=document.getElementById('guideCard');c&&c.scrollIntoView({behavior:RM?'auto':'smooth'})},80)}}));
   if(typeof ART!=='undefined'&&document.getElementById('radce'))ART.forEach((a,i)=>L.push({g:'Články',ic:'book',t:a[0],s:a[1],fn:()=>{artOpen=i;document.getElementById('radce').hidden=false;radce()}}));
   if(typeof POOL!=='undefined')POOL.forEach((P,si)=>P.forEach(m=>L.push({g:'Jídla',ic:'food',t:m[0],s:SLOTS[si]+' · '+m[3]+' min',fn:()=>mealModal(m,si)})));
