@@ -46,7 +46,7 @@ async function shareImg(name,s,dw){const c=document.createElement('canvas');c.wi
   const blob=await new Promise(r=>c.toBlob(r,'image/png'));const fn=`lehci-${window.PX.slug(name)}.png`;
   try{const f=new File([blob],fn,{type:'image/png'});if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:'Můj přehled'});return}}catch(e){}dl(fn,blob)}
 function wrapCard(){const c=card('pokrok','wrapCard',`<div class="wrap-h"><div><h2>Tvůj přehled</h2><p class="mut small">Kilometry, váha, rekordy a nejlepší týden jako příběh.</p></div><div class="row"><button class="btn sm" data-wr="m">Tento měsíc</button><button class="btn ghost sm" data-wr="pm">Minulý</button><button class="btn ghost sm" data-wr="y">Rok</button></div></div>`);
-  if(!c)return;const s=document.getElementById('pokrok');if(s.firstElementChild!==c&&!(UI.lay&&UI.lay.pokrok))s.prepend(c);if(!c.__b){c.__b=1;c.onclick=e=>{const b=e.target.closest('[data-wr]');if(b)wrapped(b.dataset.wr)}}}
+  if(!c)return;const s=document.getElementById('pokrok');const sh=document.getElementById('sh-pokrok');if((sh?sh.nextElementSibling:s.firstElementChild)!==c&&!(UI.lay&&UI.lay.pokrok)){sh?sh.after(c):s.prepend(c)}if(!c.__b){c.__b=1;c.onclick=e=>{const b=e.target.closest('[data-wr]');if(b)wrapped(b.dataset.wr)}}}
 
 /* ===== 21: srovnání fotek ===== */
 let PH=[];

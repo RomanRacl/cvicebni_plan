@@ -1,0 +1,72 @@
+/* Lehčí na kole – styl Noir (podle úvodní obrazovky) */
+:root[data-noir]{color-scheme:dark;
+ --bg:#0a0a0b;--card:rgba(255,255,255,.035);--card2:#141416;--ink:#f5f5f6;--mut:rgba(255,255,255,.58);
+ --line:rgba(255,255,255,.08);--line2:rgba(255,255,255,.16);--soft:rgba(255,255,255,.045);
+ --font:'Archivo',ui-sans-serif,system-ui,-apple-system,sans-serif;--head:'Archivo',ui-sans-serif,system-ui,sans-serif;
+ --sh1:0 1px 0 rgba(255,255,255,.04) inset;--sh2:0 1px 0 rgba(255,255,255,.05) inset,0 20px 40px -24px rgba(0,0,0,.8);--sh3:0 30px 80px -20px rgba(0,0,0,.9);--acc-ring:rgba(255,255,255,.22)}
+:root[data-noir] body{background:#0a0a0b!important;font-family:var(--font)!important;letter-spacing:-.005em}
+:root[data-noir] .bgfx,:root[data-noir] body::before{display:none!important}
+:root[data-noir] h1,:root[data-noir] h2,:root[data-noir] h3{font-family:var(--head);font-weight:600;letter-spacing:-.02em;color:#fff}
+:root[data-noir] .btn,:root[data-noir] .seg button,:root[data-noir] nav button,:root[data-noir] input,:root[data-noir] select,:root[data-noir] textarea,:root[data-noir] .gchip,:root[data-noir] .toast button,:root[data-noir] .fab{font-family:var(--font)!important}
+
+/* karty: tmavé sklo, jemný okraj, bez barevných teček */
+:root[data-noir] .card{background:linear-gradient(180deg,rgba(255,255,255,.045),rgba(255,255,255,.02))!important;border:1px solid rgba(255,255,255,.09)!important;border-radius:18px;box-shadow:var(--sh2)!important;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+:root[data-noir] .card::before,:root[data-noir] .card::after{display:none!important}
+:root[data-noir] .card>h2:first-child::before,:root[data-noir] .card>h3:first-child::before{display:none!important}
+:root[data-noir] .card>h2:first-child,:root[data-noir] .card .cardh h2{font-size:clamp(20px,2.4vw,26px)}
+@media(hover:hover){:root[data-noir] .card:hover{border-color:rgba(255,255,255,.16)!important}}
+
+/* tlačítka: skleněná, při najetí bílá */
+:root[data-noir] .btn{background:rgba(255,255,255,.08)!important;border:1px solid rgba(255,255,255,.2)!important;color:#fff!important;box-shadow:none!important;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);font-weight:600;letter-spacing:.02em;border-radius:10px;filter:none!important}
+:root[data-noir] .btn:hover{background:#fff!important;color:#0a0a0b!important;border-color:#fff!important}
+:root[data-noir] .btn.ghost{background:transparent!important;border-color:rgba(255,255,255,.12)!important;color:rgba(255,255,255,.86)!important}
+:root[data-noir] .btn.ghost:hover{background:rgba(255,255,255,.1)!important;color:#fff!important;border-color:rgba(255,255,255,.3)!important}
+:root[data-noir] .btn.done{background:#fff!important;color:#0a0a0b!important}
+:root[data-noir] .seg{background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.08)}
+:root[data-noir] .seg button{color:rgba(255,255,255,.62)}
+:root[data-noir] .seg button[aria-pressed=true],:root[data-noir] .seg button.on{background:#fff!important;color:#0a0a0b!important;box-shadow:none!important}
+:root[data-noir] input,:root[data-noir] select,:root[data-noir] textarea{background:rgba(255,255,255,.04)!important;border:1px solid rgba(255,255,255,.14)!important;color:#fff!important;box-shadow:none!important}
+:root[data-noir] input:focus,:root[data-noir] select:focus,:root[data-noir] textarea:focus{border-color:#fff!important;box-shadow:0 0 0 4px rgba(255,255,255,.12)!important}
+:root[data-noir] .tag{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.14);color:rgba(255,255,255,.86)}
+:root[data-noir] .ex{border-color:rgba(255,255,255,.07)!important}
+:root[data-noir] kbd{background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.16);color:rgba(255,255,255,.7)}
+
+/* horní lišta a navigace */
+:root[data-noir] .appbar{background:rgba(10,10,11,.7)!important;border-bottom:1px solid rgba(255,255,255,.07)!important}
+:root[data-noir] .appbar h1,:root[data-noir] .appbar .brand{font-family:var(--head)!important;letter-spacing:.04em;text-transform:uppercase;font-weight:700}
+:root[data-noir] nav{background:rgba(10,10,11,.82)!important;border-color:rgba(255,255,255,.07)!important}
+:root[data-noir] nav button{color:rgba(255,255,255,.55)}
+:root[data-noir] nav button[aria-selected=true]{color:#fff!important}
+:root[data-noir] nav .pill{background:rgba(255,255,255,.1)!important;box-shadow:inset 0 0 0 1px rgba(255,255,255,.18)!important;border-radius:12px!important}
+:root[data-noir] .sb-logo{background:#fff!important;color:#0a0a0b!important;box-shadow:none!important}
+:root[data-noir] .sb-brand{font-family:var(--head);letter-spacing:.04em;text-transform:uppercase;font-size:14px}
+:root[data-noir] .fab{background:rgba(255,255,255,.1)!important;border:1px solid rgba(255,255,255,.22)!important;color:#fff!important;box-shadow:0 12px 30px -10px rgba(0,0,0,.8)!important;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+:root[data-noir] .fab:hover{background:#fff!important;color:#0a0a0b!important}
+:root[data-noir] .printbar{background:rgba(255,255,255,.04)!important;border-color:rgba(255,255,255,.12)!important}
+:root[data-noir] .cmdk-btn{background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.16)}
+:root[data-noir] .tst,:root[data-noir] .toast{background:rgba(20,20,22,.92)!important;border-color:rgba(255,255,255,.14)!important}
+:root[data-noir] .pm-card,:root[data-noir] .ck-card{background:rgba(16,16,18,.96)!important;border-color:rgba(255,255,255,.12)!important}
+:root[data-noir] .demobar{background:#fff;color:#0a0a0b}
+
+/* záhlaví záložek s videem */
+.shero{position:relative;overflow:hidden;border-radius:22px;min-height:clamp(260px,38vh,380px);margin:0 0 16px;background:#0a0a0b;border:1px solid rgba(255,255,255,.08);container-type:inline-size;isolation:isolate;break-inside:avoid;column-span:all;display:block!important;width:100%}
+.shero-v{position:absolute;inset:0;background:radial-gradient(700px 400px at 75% 20%,rgba(255,255,255,.07),transparent 60%),radial-gradient(600px 400px at 0% 100%,rgba(255,77,46,.12),transparent 60%),#0d0d0f}
+.shero-v video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 60%;pointer-events:none;opacity:0;transition:opacity 1s ease}
+.shero-v.on video{opacity:1}
+.shero-ov{position:absolute;inset:0;pointer-events:none;background:linear-gradient(180deg,rgba(8,8,10,.55) 0%,rgba(8,8,10,.15) 30%,rgba(8,8,10,.25) 55%,rgba(8,8,10,.92) 100%)}
+.shero-c{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:flex-end;padding:22px 26px 24px;z-index:2}
+.shero-k{font:600 12.5px var(--head,'Archivo');letter-spacing:.14em;text-transform:uppercase;color:rgba(255,255,255,.78)}
+.shero-big{font-family:'Archivo',var(--head),sans-serif;font-weight:800;line-height:.9;letter-spacing:-.03em;white-space:nowrap;font-size:clamp(56px,16cqw,170px);margin:6px 0 0;padding-top:.12em;
+ background:linear-gradient(180deg,#fff 55%,#b8b8bd 100%);-webkit-background-clip:text;background-clip:text;color:transparent!important;-webkit-text-fill-color:transparent}
+.shero-s{margin:10px 0 0;color:rgba(255,255,255,.82);font-size:15px;line-height:1.5;max-width:560px}
+@media(min-width:1024px){main section:not([hidden]) > .shero{margin-bottom:18px}}
+@media(max-width:560px){.shero{border-radius:18px;min-height:240px}.shero-c{padding:18px}.shero-s{font-size:14px}}
+@supports not (container-type:inline-size){.shero-big{font-size:min(13.3vw,150px)}}
+@media(prefers-reduced-motion:reduce){.shero-v video{display:none}}
+
+:root[data-noir] .brand b{font-family:var(--head);text-transform:uppercase;letter-spacing:.04em;font-weight:700}
+:root[data-noir] .brand span{white-space:nowrap}
+:root[data-noir] .brand .logo{background:rgba(255,255,255,.08)!important;border:1px solid rgba(255,255,255,.2)!important;box-shadow:none!important}
+:root[data-noir] .hcard{border:1px solid rgba(255,255,255,.09)!important;background:linear-gradient(180deg,rgba(255,255,255,.045),rgba(255,255,255,.015))!important}
+#dash>.shero{margin-bottom:14px}
+@media(max-width:520px){:root[data-noir] .brand b{font-size:15px;letter-spacing:.01em}:root[data-noir] .brand span{font-size:10px}}
