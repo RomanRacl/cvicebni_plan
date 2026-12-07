@@ -53,7 +53,7 @@ function gpsOpen(){if(document.getElementById('gps'))return;const saved=recLoad(
   const A=()=>REC?REC.a:(UI.gpsA||'kolo');const segU=()=>$$('#gpsAct button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.a===A())));segU();
   o.querySelector('#gpsAct').onclick=e=>{const b=e.target.closest('button');if(!b)return;UI.gpsA=b.dataset.a;saveUI();if(REC)REC.a=b.dataset.a;segU();draw()};
   o.querySelector('#gpsX').onclick=()=>{if(REC&&REC.on&&!confirmClose())return;gpsClose()};
-  o.querySelector('#gpsGo').onclick=()=>{if(!REC)REC={a:A(),t0:Date.now(),mv:0,el:0,pts:[],on:true,pause:false,last:null};else{REC.on=true;REC.pause=false;REC.last=Date.now()}start()};
+  o.querySelector('#gpsGo').onclick=()=>{if(!REC){REC={a:A(),t0:Date.now(),mv:0,el:0,pts:[],on:true,pause:false,last:null};window.BT&&BT.start()}else{REC.on=true;REC.pause=false;REC.last=Date.now()}start()};
   o.querySelector('#gpsPause').onclick=()=>{REC.pause=!REC.pause;if(!REC.pause)REC.last=Date.now();draw();recStore(1)};
   o.querySelector('#gpsEnd').onclick=finish;draw();if(!REM)try{o.animate([{opacity:0,transform:'translateY(20px)'},{opacity:1,transform:'none'}],{duration:260,easing:'cubic-bezier(.2,.8,.2,1)'})}catch(e){}}
 const REM=RM();const confirmClose=()=>{notify('Záznam běží dál na pozadí okna. Ukonči ho tlačítkem Uložit.','info');return true};
@@ -73,7 +73,7 @@ function draw(m){if(!REC){$$('#gpsGo').forEach(b=>{b.hidden=false;b.textContent=
   g('gps').classList.toggle('paused',!!REC.pause);const n=Date.now();if(m||n-mapT>8000){mapT=n;mapView(g('gpsMap'),REC.pts.map(p=>[p[0],p[1]]),{live:REC.on&&!REC.pause})}}
 function finish(){const P=REC.pts,s=stats(P),min=Math.max(1,Math.round(REC.mv/60000)),d=TODAY,id=Date.now();
   if(wid!=null){navigator.geolocation.clearWatch(wid);wid=null}clearInterval(tick);try{wl&&wl.release()}catch(e){}wl=null;
-  const T=P.length>1?thin(P):P,r={id,d,a:REC.a,min,km:Math.round(s.km*100)/100,kc:Math.round(rideKc(REC.a,min,s.km)),up:s.up,src:'gps'};
+  const T=P.length>1?thin(P):P,r={id,d,a:REC.a,min,km:Math.round(s.km*100)/100,kc:Math.round(rideKc(REC.a,min,s.km)),up:s.up,src:'gps'};{const h=window.BT&&BT.stats&&BT.stats();if(h)Object.assign(r,h)}
   if(T.length>1){r.trk=enc(T);if(T.some(p=>p[2]!=null))r.ele=T.map(p=>p[2]==null?'':Math.round(p[2])).join(',')}
   REC=null;try{localStorage.removeItem('lehci-trk')}catch(e){}gpsClose();upd(()=>{S.rides.push(r);S.done[d]=true});notify(`Uloženo: ${f1(r.km)} km za ${min} min`);setTimeout(()=>rpeAsk(r.id),400)}
 const ptsOf=r=>{const P=dec(r.trk||'');if(r.ele){const E=r.ele.split(',');P.forEach((p,i)=>{const v=E[i];p[2]=v===''||v==null?null:+v})}return P};
@@ -157,7 +157,7 @@ function routesCard(){const c=card('trenink','rtCard',`<div class="cardh"><h2>Ob
   c.querySelector('#rtIn').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{const A=f.name.toLowerCase().endsWith('.fit')?parseFIT(await f.arrayBuffer()):parseXML(await f.text());const a=A[0];if(!a||a.pts.length<2)throw 0;const T=thin(a.pts);
     routeSave({a:a.a,km:a.km,up:a.up,trk:enc(T),ele:T.some(p=>p[2]!=null)?T.map(p=>p[2]==null?'':Math.round(p[2])).join(','):''})}catch(_){notify('Trasu se nepodařilo načíst','err')}};
   c.addEventListener('click',e=>{const b=e.target.closest('[data-rt]');if(!b)return;const r=(S.routes||[]).find(x=>String(x.id)===b.dataset.rt);if(!r)return;const P=ptsOf(r);
-    modal({title:r.n,wide:true,body:`<div class="pstat"><div><b>${f1(r.km)} km</b><span>délka</span></div><div><b>${r.up||0} m</b><span>stoupání</span></div><div><b>${SURF[r.surf]||'–'}</b><span>povrch</span></div><div><b>${Math.round(r.km/(r.a==='brusle'?16:20)*60)} min</b><span>odhad času</span></div></div>${r.note?`<p>${esc(r.note)}</p>`:''}<div class="mapbox" id="rtMap"></div>${elevSvg(P)}`,
+    modal({title:r.n,wide:true,body:(window.routeHist?routeHist(r):'')+`<div class="pstat"><div><b>${f1(r.km)} km</b><span>délka</span></div><div><b>${r.up||0} m</b><span>stoupání</span></div><div><b>${SURF[r.surf]||'–'}</b><span>povrch</span></div><div><b>${Math.round(r.km/(r.a==='brusle'?16:20)*60)} min</b><span>odhad času</span></div></div>${r.note?`<p>${esc(r.note)}</p>`:''}<div class="mapbox" id="rtMap"></div>${elevSvg(P)}`,
       actions:[{label:'Stáhnout GPX',fn:()=>{dl(slug(r.n)+'.gpx',gpx(P,r.n));return false}},{label:'Smazat',ghost:true,fn:()=>act('Trasa smazána',()=>{S.routes=S.routes.filter(x=>x!==r)})},{label:'Zavřít',ghost:true}]});requestAnimationFrame(()=>mapView(document.getElementById('rtMap'),P))})}
 const slug=window.PX.slug;
 
@@ -169,6 +169,7 @@ function rpeAsk(rid,gym){const body=el(`<div><p class="mut">Jak těžké to bylo
   modal({title:'Náročnost tréninku',body,actions:[{label:'Přeskočit',ghost:true}]})}
 window.rpeAsk=rpeAsk;
 function loadOf(d){let L=0;S.rides.filter(r=>r.d===d).forEach(r=>L+=(r.rpe||5)*r.min);const g=(S.rpe||{})[d];if(g)L+=g*(S.gym?55:35);else if(S.done[d]&&!S.rides.some(r=>r.d===d))L+=5*(S.gym?55:35);return L}
+window.loadOf=loadOf;
 function fatigueCard(){const c=card('trenink','fatCard',`<div class="cardh"><h2>Zátěž a únava</h2><span class="mut small" id="fatR"></span></div><svg id="fatChart" class="fat" aria-label="Denní zátěž za 28 dní"></svg><p id="fatTxt"></p><div class="row" id="fatAct"></div>`,'#rtCard');if(!c)return;
   const days=Array.from({length:28},(_,i)=>addDays(i-27)),L=days.map(loadOf),a7=L.slice(-7).reduce((a,b)=>a+b,0)/7,c28=L.reduce((a,b)=>a+b,0)/28,acwr=c28>0?a7/c28:0;
   const rp=[...S.rides.filter(r=>r.rpe&&r.d>=addDays(-10)).map(r=>r.rpe),...Object.entries(S.rpe||{}).filter(([d])=>d>=addDays(-10)).map(x=>x[1])];const avg=rp.length?rp.reduce((a,b)=>a+b,0)/rp.length:0;

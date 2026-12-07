@@ -12,7 +12,7 @@ const vidOn=()=>noir()&&UI.lvid!==0&&!(navigator.connection&&navigator.connectio
 function sub(id){try{if(id==='dnes'){const p=planFor(TODAY);return[DNAME(TODAY),`${sesTitle(p,TODAY)} · ${kc(Math.max(0,target(TODAY)-eaten(TODAY).kc))} kcal zbývá`]}
   if(id==='jidlo')return['Jídelníček',`cíl ${kc(target(TODAY))} kcal · ${prot()} g bílkovin denně`];
   if(id==='trenink'){const m=monday(TODAY),d=Array.from({length:7},(_,i)=>addDays(i,m));const pl=d.filter(isTrain).length,dn=d.filter(x=>x<=TODAY&&trainedOn(x)).length,km=S.rides.filter(r=>r.d>=m).reduce((a,r)=>a+(r.km||0),0);return[`${week()}. týden`,`${dn} z ${pl} tréninků · ${f1(km)} km tento týden`]}
-  if(id==='pokrok'){const t=trendW(),l=S.start-t;return['Tvoje cesta',`${l>=0?'−':'+'}${f1(Math.abs(l))} kg od startu · trend ${f1(t)} kg · cíl ${f1(S.goal)} kg`]}
+  if(id==='pokrok'){const t=trendW(),l=S.start-t;const e=window.etaShort?etaShort():'';return['Tvoje cesta',`${l>=0?'−':'+'}${f1(Math.abs(l))} kg od startu · trend ${f1(t)} kg${e?' · '+e:' · cíl '+f1(S.goal)+' kg'}`]}
   return['Nastavení','profil, vzhled, zálohy a připomínky']}catch(e){return['','']}}
 const play=v=>{try{const p=v.play();p&&p.catch&&p.catch(()=>{})}catch(e){}};
 let dog=null;

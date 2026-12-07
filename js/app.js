@@ -58,13 +58,15 @@ function trendW0(){const T=trendSeries();return T.length?T[T.length-1].t:S.start
 function trendAt(d){const T=trendSeries().filter(x=>x.d<=d);return T.length?T[T.length-1].t:null}
 const bmr=w=>10*w+6.25*S.h-5*S.age+5;
 const tdee=w=>bmr(w)*S.act;
-const maint=()=>S.phaseMode==='rysovani'||(S.phaseMode==='auto'&&trendW()<=S.goal);
+const curPhase=()=>S.phaseMode&&S.phaseMode!=='auto'?S.phaseMode:((S.ph&&S.ph.cur)||(trendW()<=S.goal?'rysovani':'hubnuti'));
+const maint=()=>curPhase()!=='hubnuti';
+const phDays=()=>S.ph&&S.ph.since?Math.max(0,Math.round((D(TODAY)-D(S.ph.since))/864e5)):99;
 const rate=()=>S.mode==='rychle'?0.8:0.5;
 let BK=null,TWc=null;function memoReset(){BK=null;TWc=null}
 function baseK(){if(BK!=null)return BK;BK=baseK0();return BK}
-function baseK0(){const w=trendW(),f=tdee(w);let t=f;if(S.smart){const s=smartEst();if(s.est)t=Math.max(f-500,Math.min(f+500,s.est))}return (maint()?r50(t-250):Math.max(1900,r50(bmr(w)),r50(t-(S.mode==='rychle'?750:500))))+S.adj}
+function baseK0(){const w=trendW(),f=tdee(w);let t=f;if(S.smart){const s=smartEst();if(s.est)t=Math.max(f-500,Math.min(f+500,s.est))}const ph=curPhase();return (ph==='nabirani'?r50(t+250+((S.ph&&S.ph.bk)||0)):ph==='udrzba'?r50(t-250*(1-Math.min(1,phDays()/21))):ph==='rysovani'?r50(t-250):Math.max(1900,r50(bmr(w)),r50(t-(S.mode==='rychle'?750:500))))+S.adj}
 function target(d){let k=baseK();if(planFor(d).id==='long')k+=300;if(S.free>=0)k+=wdOf(d)===S.free?500:-80;return k}
-const prot=()=>Math.round(S.goal*2/5)*5;
+const prot=()=>{const ph=curPhase();return ph==='nabirani'?Math.round(trendW()*2/5)*5:Math.round(S.goal*(ph==='rysovani'?2.2:ph==='udrzba'?1.8:2)/5)*5};
 
 /* ---------- tréninkový plán ---------- */
 const week=()=>Math.max(1,Math.floor((D(TODAY)-D(S.since))/864e5/7)+1);
@@ -75,10 +77,10 @@ function basePlan(){
   let ld=[5,6].find(i=>S.avail[i]);if(ld===undefined)ld=av[av.length-1];out[ld]=SES[0];
   av.filter(i=>i!==ld).forEach((d,k)=>{if(k<n-1)out[d]=SES[k+1]});return out}
 function weekPlan(){const b=basePlan(),p=S.perm||[0,1,2,3,4,5,6];return p.map(i=>b[i])}
-function planFor(d){return weekPlan()[wdOf(d)]}
+function planFor(d){const W=weekPlan(),o=S.ovr&&S.ovr[d];if(o!=null){if(o<0)return W.find(p=>p.id==='rest')||REST;return W[o]||W[wdOf(d)]}return W[wdOf(d)]}
 const mins=p=>p.a==='sila'?(S.gym?55:35):p.fix?p.m:Math.round(p.m*mult()/5)*5;
 const indoor=d=>S.season==='zima'||!!S.rain[d];
-const wkOf=p=>(({silaA:0,silaB:1,silaC:0}[p.id]||0)+week()-1)%2;
+const wkOf=p=>(({silaA:0,silaB:1,silaC:0,silaD:1}[p.id]||0)+week()-1)%2;
 function sesTitle(p,d){if(p.a==='sila')return`Síla ${'AB'[wkOf(p)]} – ${S.gym?'posilovna':'doma'}`;if(p.id==='kolo'&&phase()===3)return indoor(d)?'Rotoped – intervaly 6× 2 min':'Kolo – intervaly 6× 2 min';return indoor(d)&&p.z?p.z:p.t}
 const sesNote=p=>p.a==='sila'?(S.gym?`Trénink ${'AB'[wkOf(p)]} je v záložce Trénink, zapisuj váhy.`:'Okruh v záložce Trénink, můžeš spustit časovač.'):p.n;
 const isTrain=d=>planFor(d).id!=='rest';
@@ -164,8 +166,8 @@ function rings(){const svg=$('rings');if(!svg.firstChild){svg.innerHTML='<defs><
    .map((x,i)=>`<div><i style="background:${RG[i][1]}"></i>${x[1]}<b>${x[0]}</b></div>`).join('')}
 function hero(){
   const now=trendW(),lost=S.start-now,left=Math.max(0,now-S.goal);
-  $('left').innerHTML=maint()?'Fáze 2':f1(left)+'<i>kg</i>';
-  $('heroSub').textContent=`${week()}. týden · ${maint()?'rýsování':'hubnutí'}`;
+  $('left').innerHTML=maint()?({udrzba:'Fáze 3',nabirani:'Nabírání',rysovani:'Fáze 2'})[curPhase()]:f1(left)+'<i>kg</i>';
+  $('heroSub').textContent=`${week()}. týden · ${({hubnuti:'hubnutí',rysovani:'rýsování',udrzba:'udržování',nabirani:'nabírání svalů'})[curPhase()]}`;
   countTo($('sNow'),now,f1);$('sDelta').textContent=(lost>=0?'▼ ':'▲ ')+f1(Math.abs(lost))+' kg od startu';
   $('sBmi').textContent=f1(now/((S.h/100)**2));countTo($('sKcal'),target(TODAY),kc);$('sStreak').textContent=streak();
   try{const n=lvlOf(xpCalc());$('lvN').textContent='Lv '+n;if(S.lvlSeen!=null&&n>S.lvlSeen){S.lvlSeen=n;save();setTimeout(()=>celebrate(`Úroveň ${n}!`,LVL[Math.min(n-1,LVL.length-1)],'L'+n),400)}else if(S.lvlSeen==null){S.lvlSeen=n}}catch(e){}
@@ -315,7 +317,7 @@ function plan(){
   document.querySelectorAll('#seasonSeg button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.s===S.season));
   $('avail').innerHTML=DAYS.map((d,i)=>`<button class="btn ghost sm ${S.avail[i]?'on':''}" data-av="${i}">${d}</button>`).join('');
   const ph=phase(),P=weekPlan(),mon=monday(TODAY);
-  $('phaseTxt').textContent=(isDeload()?'ODLEHČOVACÍ TÝDEN. ':'')+(maint()?'Rýsování: 3× síla je základ, kolo a brusle pálí zbytek tuku. ':'Hubnutí: 3× síla drží svaly, kolo a brusle pálí tuk. ')+['','Týden 1–4: rozjezd, hlavně pravidelnost.','Týden 5–8: kardio o čtvrtinu delší.','Týden 9+: kardio o polovinu delší, místo klidného kola intervaly.'][ph]+` Teď jsi v ${week()}. týdnu. Mimo tréninky choď: cíl 8 000+ kroků denně.`;
+  $('phaseTxt').textContent=(isDeload()?'ODLEHČOVACÍ TÝDEN. ':'')+(curPhase()==='nabirani'?'Nabírání: 4× síla je hlavní, kardio 2× klidně pro zdraví a regeneraci. ':curPhase()==='udrzba'?'Udržování: 3× síla udrží svaly, kolo a brusle pro radost a zdraví. ':maint()?'Rýsování: 4× síla je základ, kolo a brusle pálí zbytek tuku. ':'Hubnutí: 3× síla drží svaly, kolo a brusle pálí tuk. ')+['','Týden 1–4: rozjezd, hlavně pravidelnost.','Týden 5–8: kardio o čtvrtinu delší.','Týden 9+: kardio o polovinu delší, místo klidného kola intervaly.'][ph]+` Teď jsi v ${week()}. týdnu. Mimo tréninky choď: cíl 8 000+ kroků denně.`;
   const lab={kolo:'kolo',brusle:'brusle',sila:'síla',chuze:'odpočinek'};
   $('week').innerHTML=P.map((p,i)=>{const d=addDays(i,mon);return`<li class="${d===TODAY?'today':''} ${pickDay===i?'pick':''}"><div class="day">${DAYS[i]}</div>
     <div><b>${sesTitle(p,d)}</b>${trainedOn(d)?' <span class="tag">✓</span>':''}<br><span class="tag ${p.a}">${lab[p.a]}</span> <span class="mut">${sesNote(p)}</span><br><button class="btn ghost sm" data-mv="${i}" style="margin-top:6px">${pickDay===i?'Zrušit':pickDay>=0?'Sem':'Přesunout'}</button></div>
@@ -480,8 +482,8 @@ function chal(){const ms1=TODAY.slice(0,8)+'01',mr=ridesIn(ms1,TODAY),mkm=mr.red
   let wk4=0;for(let i=0;i<4;i++){const a=addDays(-7*i,monday(TODAY));if(trainDays(a,addDays(6,a))>=4)wk4++;else if(i>0)break}
   const C=[['100 km za měsíc',mkm,100,'km'],['12 tréninků za měsíc',trainDays(ms1,TODAY),12,''],['20 dní s 2,5 l vody',wDays,20,'dní'],['4 týdny po sobě aspoň 4 tréninky',wk4,4,'týdnů'],['10 000 kcal pohybem za měsíc',mkc,10000,'kcal']];
   $('chal').innerHTML=C.map(c=>`<div style="margin-bottom:10px"><div class="row" style="justify-content:space-between"><span>${c[1]>=c[2]?'✓ ':''}${c[0]}</span><span class="mut num">${kc(Math.min(c[1],c[2]))} / ${kc(c[2])} ${c[3]}</span></div><div class="bar ${c[1]>=c[2]?'ok':''}"><i style="width:${Math.min(100,c[1]/c[2]*100)}%"></i></div></div>`).join('')}
-$('mForm').onsubmit=e=>{e.preventDefault();const v=id=>parseFloat($(id).value)||null;const m={d:TODAY,pas:v('mPas'),hr:v('mHr'),bo:v('mBo'),nk:v('mNk')};if(!m.pas&&!m.hr&&!m.bo&&!m.nk)return;
-  upd(()=>{S.meas=S.meas.filter(x=>x.d!==TODAY);S.meas.push(m)});['mPas','mHr','mBo','mNk'].forEach(id=>$(id).value='')};
+$('mForm').onsubmit=e=>{e.preventDefault();const v=id=>{const x=$(id);return x?parseFloat(x.value)||null:null};const m={d:TODAY,pas:v('mPas'),hr:v('mHr'),bo:v('mBo'),nk:v('mNk'),st:v('mSt'),pa:v('mPa')};if(!m.pas&&!m.hr&&!m.bo&&!m.nk&&!m.st&&!m.pa)return;
+  upd(()=>{S.meas=S.meas.filter(x=>x.d!==TODAY);S.meas.push(m)});['mPas','mHr','mBo','mNk','mSt','mPa'].forEach(id=>{const x=$(id);if(x)x.value=''})};
 $('measList').onclick=e=>{const b=e.target.closest('[data-mdel]');if(b)act('Měření smazáno',()=>{S.meas=S.meas.filter(m=>m.d!==b.dataset.mdel)})};
 
 /* ---------- fotky (jen v zařízení) ---------- */
@@ -499,7 +501,7 @@ $('photos').onclick=async e=>{const b=e.target.closest('[data-pdel]');if(!b)retu
 const origTheme=document.documentElement.getAttribute('data-theme');
 function applyTheme(){const r=document.documentElement;if(S.theme==='auto'){if(origTheme)r.setAttribute('data-theme',origTheme);else r.removeAttribute('data-theme')}else r.setAttribute('data-theme',S.theme)}
 function more(){bkCard();$('pAge').value=S.age;$('pH').value=S.h;$('pStart').value=S.start;$('pGoal').value=S.goal;$('pAct').value=String(S.act);
-  const t=tdee(trendW());$('kcalExplain').textContent=`Výdej bez tréninku ${kc(t)} kcal. `+(maint()?'Fáze rýsování: jíš 250 kcal pod výdejem.':`Fáze hubnutí: ${S.mode==='rychle'?'750':'500'} kcal pod výdejem (nikdy ne pod 1 900 kcal ani pod klidový výdej).`)+`${S.adj?` Ruční úprava ${S.adj>0?'+':''}${S.adj} kcal.`:''} Dnes tedy ${kc(target(TODAY))} kcal a ${prot()} g bílkovin.`;
+  const t=tdee(trendW());$('kcalExplain').textContent=`Výdej bez tréninku ${kc(t)} kcal. `+(curPhase()==='nabirani'?`Fáze nabírání: jíš asi ${250+((S.ph&&S.ph.bk)||0)} kcal nad výdejem, aby rostly svaly a ne tuk.`:curPhase()==='udrzba'?(phDays()<21?`Fáze udržování: kalorie postupně zvedám k výdeji (${Math.min(21,phDays())}/21 dní).`:'Fáze udržování: jíš tolik, kolik vydáš.'):maint()?'Fáze rýsování: jíš 250 kcal pod výdejem, víc bílkovin a síly.':`Fáze hubnutí: ${S.mode==='rychle'?'750':'500'} kcal pod výdejem (nikdy ne pod 1 900 kcal ani pod klidový výdej).`)+`${S.adj?` Ruční úprava ${S.adj>0?'+':''}${S.adj} kcal.`:''} Dnes tedy ${kc(target(TODAY))} kcal a ${prot()} g bílkovin.`;
   const se=smartEst();$('smartTxt').textContent=se.est?`Podle tvých dat (${se.n} zapsaných dní a vývoje váhy) je tvůj skutečný výdej asi ${kc(se.est)} kcal denně, vzorec počítá s ${kc(tdee(trendW()))} kcal.${S.smart?' Cíl se podle toho dolaďuje (max. ±500 kcal).':''}`:`Aplikace spočítá tvůj skutečný výdej z jídla a vývoje váhy. Potřebuje aspoň 10 dní se zapsaným jídlem a 2 týdny vážení (máš ${se.n} dní).`;
   $('smartBtn').textContent=S.smart?'✓ Chytré kalorie zapnuté':'Zapnout chytré kalorie';$('smartBtn').classList.toggle('on',!!S.smart);
   $('voiceBtn').textContent=S.voice?'✓ Hlas zapnutý':'Hlas vypnutý';$('voiceBtn').classList.toggle('on',!!S.voice);
@@ -686,7 +688,7 @@ function ctx(){const L=sortedLog().slice(-10).map(x=>`${x.d} ${x.kg} kg`).join('
   for(let i=13;i>=0;i--){const d=addDays(-i),E=eaten(d),m=S.mood[d]||{};days.push(`${d} (${DAYS[wdOf(d)]}): snědeno ${Math.round(E.kc)} kcal/${Math.round(E.p)} g B (cíl ${target(d)}), trénink ${trainedOn(d)?'ano':'ne'} (plán: ${sesTitle(planFor(d),d)}), voda ${f1((S.water[d]||0)*.25)} l, kroky ${S.steps[d]??'?'}, spánek ${m.s??'?'} h, hlad ${m.h??'?'}/5`)}
   const lifts=Object.entries(S.lift).map(([n,h])=>{const l=h[h.length-1];return`${n}: ${l.kg} kg × ${l.r} (${l.d})`}).join('; ');
   const M=dayMenu(TODAY);
-  return`PROFIL: muž ${S.age} let, ${S.h} cm, start ${S.start} kg, trend teď ${f1(trendW())} kg, cíl ${S.goal} kg. Fáze: ${maint()?'rýsování':'hubnutí'} (${S.mode==='rychle'?'−750':'−500'} kcal). Denní cíl ${target(TODAY)} kcal, bílkoviny ${prot()} g. Cvičí ${S.gym?'v posilovně':'doma'}, rád jezdí na kole a in-line bruslích. Týden ${week()} programu${isDeload()?' (odlehčovací týden)':''}.
+  return`PROFIL: muž ${S.age} let, ${S.h} cm, start ${S.start} kg, trend teď ${f1(trendW())} kg, cíl ${S.goal} kg. Fáze: ${({hubnuti:'hubnutí',rysovani:'rýsování',udrzba:'udržování',nabirani:'nabírání svalů'})[curPhase()]} (${S.mode==='rychle'?'−750':'−500'} kcal). Denní cíl ${target(TODAY)} kcal, bílkoviny ${prot()} g. Cvičí ${S.gym?'v posilovně':'doma'}, rád jezdí na kole a in-line bruslích. Týden ${week()} programu${isDeload()?' (odlehčovací týden)':''}.
 VÁHA (posledních 10): ${L}
 POSLEDNÍCH 14 DNÍ:\n${days.join('\n')}
 JÍZDY (posledních 8): ${S.rides.slice(-8).map(r=>`${r.d} ${ANAME[r.a]||r.a} ${r.min} min ${r.km||0} km`).join('; ')||'žádné'}

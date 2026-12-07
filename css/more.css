@@ -1,0 +1,47 @@
+/* režim jen dnešek */
+.fx-hide{display:none!important}
+:root[data-focus] nav{display:none!important}:root[data-focus] body{padding-bottom:24px!important;padding-left:0!important}
+:root[data-focus] main.wrap,:root[data-focus] .dash.wrap{max-width:760px!important}:root[data-focus] main section:not([hidden]){columns:1!important}
+.focus-bar{display:flex!important;justify-content:space-between;align-items:center;gap:10px;padding:10px 14px;margin-bottom:12px;border-radius:14px;border:1px solid var(--line2);background:var(--soft);font-size:14px}
+.focus-btn[aria-pressed=true]{background:#fff;color:#0a0a0b;border-color:#fff}
+@media(max-width:639px){.focus-btn{width:34px;padding:0;justify-content:center}.focus-btn span{display:none}}
+.focus-btn svg{width:15px;height:15px}
+/* průvodce */
+.tour{position:fixed;inset:0;z-index:98}
+.tour-hole{position:fixed;border-radius:14px;box-shadow:0 0 0 9999px rgba(0,0,0,.72);outline:2px solid #fff;transition:all .3s}
+.tour-tip{position:fixed;width:min(320px,calc(100vw - 24px));padding:16px;border-radius:16px;background:#141416;color:#fff;border:1px solid rgba(255,255,255,.16);box-shadow:0 30px 60px rgba(0,0,0,.6);display:grid;gap:6px}
+.tour-tip small{color:rgba(255,255,255,.55);font-size:12px}.tour-tip b{font-size:18px}.tour-tip p{margin:0;font-size:14px;line-height:1.45;color:rgba(255,255,255,.82)}.tour-tip .row{justify-content:flex-end;margin-top:6px}
+/* chytré řazení */
+.stale{opacity:.82}.stale>h2::after,.stale>.cardh h2::after{content:"méně používané";font:500 11px var(--font);color:var(--mut);margin-left:8px;padding:2px 6px;border:1px solid var(--line2);border-radius:6px;vertical-align:middle}
+/* kalendář */
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
+.cal-h{font-size:11px;color:var(--mut);text-align:center;padding-bottom:2px;text-transform:uppercase}
+.cal-d{position:relative;aspect-ratio:1;border-radius:10px;border:1px solid var(--line);background:var(--soft);color:var(--ink);cursor:pointer;font:500 13px var(--font);display:grid;place-items:center;padding:0}
+.cal-d.t{outline:2px solid #fff;outline-offset:1px}.cal-d i{position:absolute;bottom:4px;width:4px;height:4px;border-radius:50%;background:var(--mut)}
+.cal-d.kolo{background:color-mix(in srgb,#ff4d2e calc(var(--a)*100%),transparent)}.cal-d.brusle{background:color-mix(in srgb,#38bdf8 calc(var(--a)*100%),transparent)}
+.cal-d.sila{background:color-mix(in srgb,#a78bfa calc(var(--a)*100%),transparent)}.cal-d.jine{background:color-mix(in srgb,#34d399 calc(var(--a)*100%),transparent)}
+.cal-d.plan{border-style:dashed;border-color:var(--line2)}
+.cal-l{display:flex;gap:10px;flex-wrap:wrap;margin-top:8px;font-size:12px;color:var(--mut);align-items:center}.cal-l .k{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:-6px}
+.k.kolo{background:#ff4d2e}.k.brusle{background:#38bdf8}.k.sila{background:#a78bfa}.k.jine{background:#34d399}.k.plan{border:1px dashed var(--mut)}
+/* srovnání tras */
+.rh{width:100%;height:70px}.rh path{fill:none;stroke:var(--ink);stroke-width:2;opacity:.6}.rh circle{fill:var(--ink)}.rh circle.b{fill:#22c55e}
+/* lednice */
+.tag.fr{cursor:pointer;border:1px solid var(--line2);background:var(--soft);color:var(--ink);margin:6px 6px 0 0;font:inherit;font-size:12.5px}
+/* vaření */
+.cook{position:fixed;inset:0;z-index:90;display:flex;flex-direction:column;gap:14px;padding:calc(14px + env(safe-area-inset-top)) 18px calc(18px + env(safe-area-inset-bottom));background:#0a0a0b;color:#fff}
+.cook header{display:flex;align-items:center;gap:10px}.cook header b{flex:1;font-size:17px}
+.ck-ing{display:flex;flex-wrap:wrap;gap:6px}.ck-step{flex:1;display:grid;align-content:center;font:600 clamp(24px,5.5vw,40px)/1.25 var(--head,'Archivo');letter-spacing:-.01em}
+.ck-tm{min-height:56px}.ck-c{font:800 56px var(--head,'Archivo');font-variant-numeric:tabular-nums}.ck-c.done{color:#22c55e}
+@media(min-width:900px){.cook{left:50%;width:min(760px,100vw);transform:translateX(-50%)}}
+/* společný cíl */
+.cg{padding:12px;border:1px solid var(--line2);border-radius:14px;margin-bottom:12px;background:var(--soft)}
+/* souhrn týdne */
+.ws-nx{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}.ws-nx span{display:grid;gap:2px;font-size:11px;color:var(--mut);padding:6px 4px;border-radius:8px;background:var(--soft);text-align:center;line-height:1.2}.ws-nx b{color:var(--ink);font-size:12px}
+@media(max-width:480px){.ws-nx{grid-template-columns:repeat(4,1fr)}}
+#wkSumCard{border-color:rgba(255,255,255,.22)!important}
+
+#adaptCard .ex>span:first-child,#frCard .ex>span:first-child,#rcptCard .ex>span:first-child,.pmodal .imp .ex .cl>span{display:grid;gap:2px}
+#adaptCard .ex>span:first-child small,#frCard .ex>span:first-child small{display:block}
+#adaptCard .ex{align-items:center;gap:10px}
+.focus-chip{align-self:flex-start;margin-top:12px}
+@media(max-width:639px){.focus-btn{display:none!important}}

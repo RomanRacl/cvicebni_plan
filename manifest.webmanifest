@@ -1,17 +1,76 @@
 {
-  "name": "Lehčí na kole",
-  "short_name": "Lehčí na kole",
-  "description": "Hubnutí, trénink na kole, bruslích i v posilovně, jídelníčky a pokrok.",
-  "lang": "cs",
-  "start_url": "./",
-  "scope": "./",
-  "display": "standalone",
-  "orientation": "portrait",
-  "background_color": "#090c10",
-  "theme_color": "#0b0e12",
-  "icons": [
-    {"src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png"},
-    {"src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png"},
-    {"src": "icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
-  ]
+ "name": "Lehčí na kole",
+ "short_name": "Lehčí na kole",
+ "description": "Hubnutí, trénink na kole, bruslích i v posilovně, jídelníčky a pokrok.",
+ "lang": "cs",
+ "start_url": "./",
+ "scope": "./",
+ "display": "standalone",
+ "orientation": "portrait",
+ "background_color": "#090c10",
+ "theme_color": "#0b0e12",
+ "icons": [
+  {
+   "src": "icons/icon-192.png",
+   "sizes": "192x192",
+   "type": "image/png"
+  },
+  {
+   "src": "icons/icon-512.png",
+   "sizes": "512x512",
+   "type": "image/png"
+  },
+  {
+   "src": "icons/icon-maskable-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "maskable"
+  }
+ ],
+ "shortcuts": [
+  {
+   "name": "Zapsat váhu",
+   "short_name": "Váha",
+   "url": "./?a=vaha",
+   "icons": [
+    {
+     "src": "icons/icon-192.png",
+     "sizes": "192x192"
+    }
+   ]
+  },
+  {
+   "name": "Nahrát jízdu GPS",
+   "short_name": "GPS jízda",
+   "url": "./?a=gps",
+   "icons": [
+    {
+     "src": "icons/icon-192.png",
+     "sizes": "192x192"
+    }
+   ]
+  },
+  {
+   "name": "Zapsat jízdu",
+   "short_name": "Jízda",
+   "url": "./?a=jizda",
+   "icons": [
+    {
+     "src": "icons/icon-192.png",
+     "sizes": "192x192"
+    }
+   ]
+  },
+  {
+   "name": "Zapsat jídlo",
+   "short_name": "Jídlo",
+   "url": "./?a=jidlo",
+   "icons": [
+    {
+     "src": "icons/icon-192.png",
+     "sizes": "192x192"
+    }
+   ]
+  }
+ ]
 }

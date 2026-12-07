@@ -30,7 +30,7 @@ with sync_playwright() as p:
         check('import zdraví',pg.evaluate("Object.keys(parseHealth('Date,Step count\\n2026-01-01,5000\\n2026-01-02,7000','x.csv').days).length")==2)
         pg.click('nav button[data-t=trenink]');pg.wait_for_timeout(800)
         pg.set_input_files('#impIn',files=[{'name':'a.gpx','mimeType':'application/gpx+xml','buffer':GPX.encode()}]);pg.wait_for_timeout(600)
-        check('import GPX',pg.locator('.imp .ex').count()==1);pg.keyboard.press('Escape');pg.wait_for_timeout(300)
+        check('import GPX',pg.locator('.pmodal .imp .ex').count()==1);pg.keyboard.press('Escape');pg.wait_for_timeout(300)
         check('plán tréninku do detailu',pg.locator('#wpCard .wp-r').count()>1)
         check(f'{vw[0]}px bez chyb JavaScriptu',not errs)
         if errs:print('\n'.join(errs))

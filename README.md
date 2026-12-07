@@ -33,6 +33,22 @@ Aplikace je **statická** (HTML, CSS, JavaScript bez buildu). Nasazení na Verce
 - **Úvodní obrazovka přes celý displej** s videem, které střídá kolo, posilovnu, běh, kardio stroje, brusle a rotoped (bezplatná videa z Mixkit). Vypíná se ve Víc → Vzhled; videa změníš v `js/hero.js` (seznam CLIPS).
 - **Styl Noir** v celé aplikaci (tmavý, písmo Archivo, skleněná tlačítka) a záhlaví každé záložky s videem a obřím nápisem; ve Víc → Vzhled lze přepnout na Klasický styl nebo vypnout videa.
 - **Tisk týdenního jídelníčku a tréninkového plánu** (série, opakování, zátěž, pauzy).
+- **Jen dnešek:** jedno tlačítko schová vše kromě dnešního tréninku, jídla a váhy. **Průvodce aplikací** při prvním spuštění (znovu ve Víc → Vzhled).
+- **Chytré řazení:** karty, na které 3 týdny nesáhneš, se samy přesunou dolů (vypnutelné). **Rychlé akce z ikony** nainstalované aplikace: váha, GPS jízda, jízda, jídlo.
+- **Video návod ke cviku** (YouTube) a **hlasové vedení** série po sérii během tréninku.
+- **Program se přizpůsobuje:** návrhy na přidání či ubrání zátěže, posun úrovně cviků doma a přesun vynechaného tréninku (i automaticky).
+- **Kalendář tréninků** s barvou podle aktivity a zátěže, detail každého dne. **Srovnání jízd na stejné trase.**
+- **Ceny z účtenky** (rozpoznání textu z fotky nebo vložený text), **lednice** – jídelníček spotřebuje, co máš doma, **vaření krok za krokem** s časovači a hlasem.
+- **Společný cíl** kilometrů s parťákem ve výzvě a povzbuzení 💪. **Nedělní souhrn týdne** s plánem a tiskem na další týden.
+- **Šifrovaná záloha** heslem (AES-256). Videa se nenačítají při úsporném režimu dat nebo pomalém připojení.
+- **Snímače přes Bluetooth** (Chrome na Androidu / počítači): hrudní pás a snímač kadence a rychlosti; tep a zóny při GPS záznamu i intervalech, průměrný a maximální tep se uloží k jízdě.
+- **Intervaly s hlasem:** HIIT, sprinty, pyramida, tempo a zóna 2 pro rotoped a kolo – hlasové pokyny, pípání, barva podle zóny.
+- **Fotodeník jídla** (fotky zůstávají v zařízení), **míry s grafem** včetně stehna a paže a poměru pas k výšce.
+- **Regenerace dnes:** spánek, protažení a válec podle zátěže, spánku a tepu, s hlasem provedeným protažením.
+- **Sezónní plán:** v zimě rotoped místo venkovních jízd, na jaře postupný návrat, v létě delší jízdy (vypnutelné).
+- **Export do Stravy a Garminu:** TCX (čas, vzdálenost, kalorie, tep, trasa) nebo GPX, víc jízd najednou v ZIPu.
+- **Kdy budu na cílové váze?** Aktuálním tempem (z trendu, s rozptylem) i podle plánu fáze, pro hubnutí i nabírání; „co kdyby“ s jinou cílovou váhou, u nabírání realisticky v blocích s rýsováním a odhadem, kolik bude svalů.
+- **Fáze programu: hubnutí → rýsování → udržování.** Po týdnu pod cílovou váhou se aplikace zeptá, jak dál. Rýsování: −250 kcal, 2,2 g bílkovin/kg, 4× síla, jídla s víc bílkovinami. Udržování: kalorie se během 3 týdnů zvednou na výdej, 1,8 g bílkovin/kg, hlídání pásma váhy a případně 4 týdny hubnutí („mini cut“). **Nabírání svalů:** +250 kcal nad výdej (každý týden doladěno o ±100 kcal podle tempa 0,1–0,3 kg/týden), 2 g bílkovin/kg, 4× síla, kardio 2× klidně; sleduje sílu i růst pasu a po 16 týdnech nebo +5 kg nabídne rýsování.
 
 ## Struktura
 
@@ -58,6 +74,11 @@ js/food2.js             talíř z fotky, nákup po odděleních, recepty, plán 
 js/plan.js              detailní plán tréninku a tisk
 js/hero.js              úvodní obrazovka s videem
 css/lux.css, js/lux.js  styl Noir a záhlaví záložek s videem
+css/more.css, js/more.js  jen dnešek, průvodce, kalendář, účtenka, lednice, vaření, souhrn, šifrovaná záloha…
+css/fit.css, js/fit.js  Bluetooth, intervaly, fotodeník, míry, regenerace, sezóna, export TCX
+js/phase.js             fáze hubnutí / rýsování / udržování / nabírání
+js/eta.js               kdy budu na cílové váze
+tests/full.py           podrobný test funkcí
 js/stats.js             přehled měsíce/roku, fotky, předpověď, odznaky, PDF, import zdraví
 tests/smoke.py          automatický test (spouští ho GitHub Actions)
 .github/workflows/ci.yml  testy při každém pushi + volitelné nasazení na Firebase

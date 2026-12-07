@@ -5,7 +5,7 @@ const V='https://assets.mixkit.co/videos/';
 const CLIPS=[['44340','Kolo'],['52091','Posilovna'],['32813','Běh'],['52084','Kardio stroje'],['34548','Brusle'],['50972','Rotoped'],['52317','Kruhový trénink']];
 const src=(id,q)=>`${V}${id}/${id}-${q}.mp4`;
 const SWAP=7000;
-function shouldShow(){if(navigator.webdriver&&!/[?&#]hero/.test(location.href))return false;try{if(UI.hero===0||sessionStorage.getItem('lehci-hero'))return false}catch(e){}return !!(S&&S.onb)}
+function shouldShow(){if(/[?&]a=/.test(location.search))return false;if(navigator.webdriver&&!/[?&#]hero/.test(location.href))return false;try{if(UI.hero===0||sessionStorage.getItem('lehci-hero'))return false}catch(e){}return !!(S&&S.onb)}
 let mounted=null;
 function mount(){if(mounted||!shouldShow())return;try{sessionStorage.setItem('lehci-hero','1')}catch(e){}
   const q=innerWidth<760?'360':'720';
